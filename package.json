@@ -24,7 +24,7 @@
   "devDependencies": {
     "oxfmt": "^0.55.0",
     "oxlint": "^1.70.0",
-    "turbo": "^2.11.7"
+    "turbo": "^2.11.13"
   },
   "packageManager": "bun@1.4.4"
 }
