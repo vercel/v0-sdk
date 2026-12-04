@@ -999,7 +999,7 @@
                       "description": "A short human-readable summary of what happened. Always populated so clients can render something even without knowing the action name."
                     },
                     "data": {
-                      "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
+                      "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
                       "anyOf": [
                         {
                           "type": "object",
@@ -1405,6 +1405,37 @@
                           ],
                           "additionalProperties": false,
                           "description": "Structured payload for a `show_artifact` agent action: a file the agent saved to show the user, such as a report, chart, or interactive HTML page."
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "memory"
+                              ],
+                              "description": "Discriminator: a user- or team-scoped memory skill."
+                            },
+                            "scope": {
+                              "type": "string",
+                              "enum": [
+                                "user",
+                                "team"
+                              ],
+                              "description": "Whether the skill lives in user or team memory."
+                            },
+                            "skillName": {
+                              "type": "string",
+                              "description": "Name of the memory skill to attach."
+                            }
+                          },
+                          "required": [
+                            "type",
+                            "scope",
+                            "skillName"
+                          ],
+                          "additionalProperties": false,
+                          "description": "Structured payload for a `save_design_system` agent action: the design system an import saved. Pass it unchanged as an entry in `skills` to build with it."
                         },
                         {
                           "oneOf": [
@@ -2332,7 +2363,7 @@
                             "description": "A short human-readable summary of what happened. Always populated so clients can render something even without knowing the action name."
                           },
                           "data": {
-                            "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
+                            "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
                             "anyOf": [
                               {
                                 "type": "object",
@@ -2738,6 +2769,37 @@
                                 ],
                                 "additionalProperties": false,
                                 "description": "Structured payload for a `show_artifact` agent action: a file the agent saved to show the user, such as a report, chart, or interactive HTML page."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "memory"
+                                    ],
+                                    "description": "Discriminator: a user- or team-scoped memory skill."
+                                  },
+                                  "scope": {
+                                    "type": "string",
+                                    "enum": [
+                                      "user",
+                                      "team"
+                                    ],
+                                    "description": "Whether the skill lives in user or team memory."
+                                  },
+                                  "skillName": {
+                                    "type": "string",
+                                    "description": "Name of the memory skill to attach."
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "scope",
+                                  "skillName"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Structured payload for a `save_design_system` agent action: the design system an import saved. Pass it unchanged as an entry in `skills` to build with it."
                               },
                               {
                                 "oneOf": [
@@ -3697,7 +3759,7 @@
                           "description": "A short human-readable summary of what happened. Always populated so clients can render something even without knowing the action name."
                         },
                         "data": {
-                          "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
+                          "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
                           "anyOf": [
                             {
                               "type": "object",
@@ -4103,6 +4165,37 @@
                               ],
                               "additionalProperties": false,
                               "description": "Structured payload for a `show_artifact` agent action: a file the agent saved to show the user, such as a report, chart, or interactive HTML page."
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "memory"
+                                  ],
+                                  "description": "Discriminator: a user- or team-scoped memory skill."
+                                },
+                                "scope": {
+                                  "type": "string",
+                                  "enum": [
+                                    "user",
+                                    "team"
+                                  ],
+                                  "description": "Whether the skill lives in user or team memory."
+                                },
+                                "skillName": {
+                                  "type": "string",
+                                  "description": "Name of the memory skill to attach."
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "scope",
+                                "skillName"
+                              ],
+                              "additionalProperties": false,
+                              "description": "Structured payload for a `save_design_system` agent action: the design system an import saved. Pass it unchanged as an entry in `skills` to build with it."
                             },
                             {
                               "oneOf": [
@@ -4849,6 +4942,92 @@
         ],
         "additionalProperties": false,
         "description": "The source files of a chat."
+      },
+      "DesignSystem": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "memory"
+            ],
+            "description": "Design system skill source type."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "user",
+              "team"
+            ],
+            "description": "Scope containing the design system skill."
+          },
+          "skillName": {
+            "type": "string",
+            "description": "Name of the design system skill."
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the design system."
+          },
+          "appearance": {
+            "description": "Optional colors used to represent the design system.",
+            "type": "object",
+            "properties": {
+              "light": {
+                "type": "object",
+                "properties": {
+                  "background": {
+                    "type": "string",
+                    "description": "Background color for the light theme."
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "description": "Foreground color for the light theme."
+                  }
+                },
+                "required": [
+                  "background",
+                  "foreground"
+                ],
+                "additionalProperties": false,
+                "description": "Colors for the light theme."
+              },
+              "dark": {
+                "type": "object",
+                "properties": {
+                  "background": {
+                    "type": "string",
+                    "description": "Background color for the dark theme."
+                  },
+                  "foreground": {
+                    "type": "string",
+                    "description": "Foreground color for the dark theme."
+                  }
+                },
+                "required": [
+                  "background",
+                  "foreground"
+                ],
+                "additionalProperties": false,
+                "description": "Colors for the dark theme."
+              }
+            },
+            "required": [
+              "light",
+              "dark"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "type",
+          "scope",
+          "skillName",
+          "description"
+        ],
+        "additionalProperties": false,
+        "description": "A saved design system. Pass `type`, `scope`, and `skillName` as an entry in `skills` to build with it."
       },
       "McpServer": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -18860,7 +19039,7 @@
                           },
                           "explanation": {
                             "type": "string",
-                            "description": "Why it is a risk, or which code handles it when dismissed."
+                            "description": "Why it is a risk, or which code handles it when dismissed, as Markdown."
                           },
                           "fix": {
                             "anyOf": [
@@ -18871,7 +19050,7 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "The suggested fix for a confirmed finding."
+                            "description": "The suggested fix for a confirmed finding, as Markdown: one sentence, followed by a `diff` code block when the fix changes code."
                           }
                         },
                         "required": [
@@ -20475,7 +20654,7 @@
                                       "description": "A short human-readable summary of what happened. Always populated so clients can render something even without knowing the action name."
                                     },
                                     "data": {
-                                      "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
+                                      "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
                                       "anyOf": [
                                         {
                                           "type": "object",
@@ -20881,6 +21060,37 @@
                                           ],
                                           "additionalProperties": false,
                                           "description": "Structured payload for a `show_artifact` agent action: a file the agent saved to show the user, such as a report, chart, or interactive HTML page."
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "type": {
+                                              "type": "string",
+                                              "enum": [
+                                                "memory"
+                                              ],
+                                              "description": "Discriminator: a user- or team-scoped memory skill."
+                                            },
+                                            "scope": {
+                                              "type": "string",
+                                              "enum": [
+                                                "user",
+                                                "team"
+                                              ],
+                                              "description": "Whether the skill lives in user or team memory."
+                                            },
+                                            "skillName": {
+                                              "type": "string",
+                                              "description": "Name of the memory skill to attach."
+                                            }
+                                          },
+                                          "required": [
+                                            "type",
+                                            "scope",
+                                            "skillName"
+                                          ],
+                                          "additionalProperties": false,
+                                          "description": "Structured payload for a `save_design_system` agent action: the design system an import saved. Pass it unchanged as an entry in `skills` to build with it."
                                         },
                                         {
                                           "oneOf": [
@@ -22319,7 +22529,7 @@
                                       "description": "A short human-readable summary of what happened. Always populated so clients can render something even without knowing the action name."
                                     },
                                     "data": {
-                                      "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
+                                      "description": "Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.",
                                       "anyOf": [
                                         {
                                           "type": "object",
@@ -22725,6 +22935,37 @@
                                           ],
                                           "additionalProperties": false,
                                           "description": "Structured payload for a `show_artifact` agent action: a file the agent saved to show the user, such as a report, chart, or interactive HTML page."
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "type": {
+                                              "type": "string",
+                                              "enum": [
+                                                "memory"
+                                              ],
+                                              "description": "Discriminator: a user- or team-scoped memory skill."
+                                            },
+                                            "scope": {
+                                              "type": "string",
+                                              "enum": [
+                                                "user",
+                                                "team"
+                                              ],
+                                              "description": "Whether the skill lives in user or team memory."
+                                            },
+                                            "skillName": {
+                                              "type": "string",
+                                              "description": "Name of the memory skill to attach."
+                                            }
+                                          },
+                                          "required": [
+                                            "type",
+                                            "scope",
+                                            "skillName"
+                                          ],
+                                          "additionalProperties": false,
+                                          "description": "Structured payload for a `save_design_system` agent action: the design system an import saved. Pass it unchanged as an entry in `skills` to build with it."
                                         },
                                         {
                                           "oneOf": [
@@ -24139,6 +24380,754 @@
           },
           "409": {
             "description": "Response for status 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Response for status 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Response for status 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/design-systems": {
+      "get": {
+        "tags": [
+          "Design Systems"
+        ],
+        "summary": "List Design Systems",
+        "description": "Lists the design systems saved to your personal scope and to the active team. Team-owned API keys list only the team.",
+        "operationId": "designSystems.list",
+        "x-v0-mcp-tool": false,
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "memory"
+                        ],
+                        "description": "Design system skill source type."
+                      },
+                      "scope": {
+                        "type": "string",
+                        "enum": [
+                          "user",
+                          "team"
+                        ],
+                        "description": "Scope containing the design system skill."
+                      },
+                      "skillName": {
+                        "type": "string",
+                        "description": "Name of the design system skill."
+                      },
+                      "description": {
+                        "type": "string",
+                        "description": "Description of the design system."
+                      },
+                      "appearance": {
+                        "description": "Optional colors used to represent the design system.",
+                        "type": "object",
+                        "properties": {
+                          "light": {
+                            "type": "object",
+                            "properties": {
+                              "background": {
+                                "type": "string",
+                                "description": "Background color for the light theme."
+                              },
+                              "foreground": {
+                                "type": "string",
+                                "description": "Foreground color for the light theme."
+                              }
+                            },
+                            "required": [
+                              "background",
+                              "foreground"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Colors for the light theme."
+                          },
+                          "dark": {
+                            "type": "object",
+                            "properties": {
+                              "background": {
+                                "type": "string",
+                                "description": "Background color for the dark theme."
+                              },
+                              "foreground": {
+                                "type": "string",
+                                "description": "Foreground color for the dark theme."
+                              }
+                            },
+                            "required": [
+                              "background",
+                              "foreground"
+                            ],
+                            "additionalProperties": false,
+                            "description": "Colors for the dark theme."
+                          }
+                        },
+                        "required": [
+                          "light",
+                          "dark"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "scope",
+                      "skillName",
+                      "description"
+                    ],
+                    "additionalProperties": false,
+                    "description": "A saved design system. Pass `type`, `scope`, and `skillName` as an entry in `skills` to build with it."
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Response for status 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Response for status 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/design-systems/import": {
+      "post": {
+        "tags": [
+          "Design Systems"
+        ],
+        "summary": "Import Design System",
+        "description": "Starts a chat that turns your design system sources into a saved design system. Returns immediately with the chat ID and message ID. The agent may stop to ask questions, including a review before it saves; answer them with an `answered-questions` task. When the design system is saved, the message carries a `save_design_system` agent action with the design system to pass in `skills`.",
+        "operationId": "designSystems.import",
+        "x-v0-mcp-tool": false,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "description": "Instructions for v0 about the design system, such as which package to use or what to emphasize.",
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "githubSources": {
+                    "description": "GitHub repositories v0 reads the design system from. Supports public repositories and private repositories connected through Vercel. Maximum 3.",
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "GitHub repository URL that contains the design system code, for example https://github.com/acme/ui."
+                        },
+                        "ref": {
+                          "description": "Branch to read. If omitted, v0 uses the repository default branch.",
+                          "type": "string",
+                          "maxLength": 250
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "docLinks": {
+                    "description": "Documentation or Storybook `http` or `https` URLs for the design system. Maximum 10.",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "attachments": {
+                    "description": "Files that describe the design system, such as package tarballs, theme files, or screenshots. Provide either a URL or data URI, or inline UTF-8 text content.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "description": "URL or data URI containing the attachment."
+                            }
+                          },
+                          "required": [
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "description": "Display name for the inline text attachment.",
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "content": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "UTF-8 text content of the attachment."
+                            }
+                          },
+                          "required": [
+                            "content"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "privacy": {
+                    "description": "Visibility setting for the new chat.",
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "private",
+                      "team",
+                      "team-edit",
+                      "unlisted"
+                    ]
+                  },
+                  "title": {
+                    "description": "Title for the new chat.",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "Arbitrary key-value data to attach to the chat.",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "credentialAccess": {
+                    "description": "Credentials the chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "description": "Instructions for v0 about the design system, such as which package to use or what to emphasize.",
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "githubSources": {
+                    "description": "GitHub repositories v0 reads the design system from. Supports public repositories and private repositories connected through Vercel. Maximum 3.",
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "GitHub repository URL that contains the design system code, for example https://github.com/acme/ui."
+                        },
+                        "ref": {
+                          "description": "Branch to read. If omitted, v0 uses the repository default branch.",
+                          "type": "string",
+                          "maxLength": 250
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "docLinks": {
+                    "description": "Documentation or Storybook `http` or `https` URLs for the design system. Maximum 10.",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "attachments": {
+                    "description": "Files that describe the design system, such as package tarballs, theme files, or screenshots. Provide either a URL or data URI, or inline UTF-8 text content.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "description": "URL or data URI containing the attachment."
+                            }
+                          },
+                          "required": [
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "description": "Display name for the inline text attachment.",
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "content": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "UTF-8 text content of the attachment."
+                            }
+                          },
+                          "required": [
+                            "content"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "privacy": {
+                    "description": "Visibility setting for the new chat.",
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "private",
+                      "team",
+                      "team-edit",
+                      "unlisted"
+                    ]
+                  },
+                  "title": {
+                    "description": "Title for the new chat.",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "Arbitrary key-value data to attach to the chat.",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "credentialAccess": {
+                    "description": "Credentials the chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "notes": {
+                    "description": "Instructions for v0 about the design system, such as which package to use or what to emphasize.",
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "githubSources": {
+                    "description": "GitHub repositories v0 reads the design system from. Supports public repositories and private repositories connected through Vercel. Maximum 3.",
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "GitHub repository URL that contains the design system code, for example https://github.com/acme/ui."
+                        },
+                        "ref": {
+                          "description": "Branch to read. If omitted, v0 uses the repository default branch.",
+                          "type": "string",
+                          "maxLength": 250
+                        }
+                      },
+                      "required": [
+                        "url"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "docLinks": {
+                    "description": "Documentation or Storybook `http` or `https` URLs for the design system. Maximum 10.",
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "maxLength": 2048,
+                      "format": "uri"
+                    }
+                  },
+                  "attachments": {
+                    "description": "Files that describe the design system, such as package tarballs, theme files, or screenshots. Provide either a URL or data URI, or inline UTF-8 text content.",
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "url": {
+                              "type": "string",
+                              "description": "URL or data URI containing the attachment."
+                            }
+                          },
+                          "required": [
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "description": "Display name for the inline text attachment.",
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "content": {
+                              "type": "string",
+                              "minLength": 1,
+                              "description": "UTF-8 text content of the attachment."
+                            }
+                          },
+                          "required": [
+                            "content"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    }
+                  },
+                  "privacy": {
+                    "description": "Visibility setting for the new chat.",
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "private",
+                      "team",
+                      "team-edit",
+                      "unlisted"
+                    ]
+                  },
+                  "title": {
+                    "description": "Title for the new chat.",
+                    "type": "string"
+                  },
+                  "metadata": {
+                    "description": "Arbitrary key-value data to attach to the chat.",
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 500
+                    }
+                  },
+                  "credentialAccess": {
+                    "description": "Credentials the chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Response for status 202",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "chatId": {
+                      "type": "string",
+                      "description": "Unique chat identifier."
+                    },
+                    "messageId": {
+                      "type": "string",
+                      "description": "ID of the assistant message that will receive the response. Poll this message by ID and check its finishReason field to detect completion."
+                    }
+                  },
+                  "required": [
+                    "chatId",
+                    "messageId"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Response for status 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Response for status 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Response for status 422",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Response for status 429",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Response for status 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/design-systems/{skillName}": {
+      "delete": {
+        "tags": [
+          "Design Systems"
+        ],
+        "summary": "Delete Design System",
+        "description": "Deletes a saved design system. Existing chats and projects built with it are not changed. This action is irreversible.",
+        "operationId": "designSystems.delete",
+        "x-v0-mcp-tool": false,
+        "parameters": [
+          {
+            "name": "skillName",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "Name of the design system skill."
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "user",
+                "team"
+              ],
+              "description": "Scope containing the design system."
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Response for status 200",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Response for status 401",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Response for status 403",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Response for status 404",
             "content": {
               "application/json": {
                 "schema": {

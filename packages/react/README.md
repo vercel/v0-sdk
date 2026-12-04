@@ -152,6 +152,7 @@ const pendingTask = getPendingV0Task(chat.messages.at(-1)!)
 Related mounted queries are revalidated after successful mutations:
 
 - `useDeleteChat` revalidates chat lists.
+- `useDeleteDesignSystem` revalidates design system lists. Include the required `scope` query parameter in the proxy URL (for example, `/api/v0/design-systems/acme?scope=team`).
 - `useRestoreMessage` and `useUpdateChatFiles` revalidate messages and files.
 - `useUpdateChat` revalidates the chat and chat lists.
 
