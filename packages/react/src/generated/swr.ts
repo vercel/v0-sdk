@@ -94,6 +94,13 @@ import type {
   ChatsUpdateFilesError,
   ChatsUpdateFilesResponse,
   ChatsUpdateResponse,
+  DesignSystemsDeleteError,
+  DesignSystemsDeleteResponse,
+  DesignSystemsImportData,
+  DesignSystemsImportError,
+  DesignSystemsImportResponse,
+  DesignSystemsListError,
+  DesignSystemsListResponse,
   McpServersCreateData,
   McpServersCreateError,
   McpServersCreateResponse,
@@ -203,6 +210,9 @@ export const V0_REACT_OPERATION_HOOKS = {
   'chats.syncTemplate': 'useSyncChatTemplate',
   'chats.update': 'useUpdateChat',
   'chats.updateFiles': 'useUpdateChatFiles',
+  'designSystems.delete': 'useDeleteDesignSystem',
+  'designSystems.import': 'useImportDesignSystem',
+  'designSystems.list': 'useDesignSystems',
   'mcpServers.create': 'useCreateMcpServer',
   'mcpServers.delete': 'useDeleteMcpServer',
   'mcpServers.get': 'useMcpServer',
@@ -686,6 +696,60 @@ export function useUpdateChatFiles(
   > = {},
 ) {
   return useV0Mutation(updateChatFilesOperation, url, configuration)
+}
+
+const deleteDesignSystemOperation: V0Operation<DesignSystemsDeleteResponse> = {
+  id: 'designSystems.delete',
+  method: 'DELETE',
+  response: 'json',
+  invalidates: ['designSystems.list'],
+}
+
+export function useDeleteDesignSystem(
+  url: string,
+  configuration: V0MutationConfiguration<
+    DesignSystemsDeleteResponse,
+    DesignSystemsDeleteError,
+    never
+  > = {},
+) {
+  return useV0Mutation(deleteDesignSystemOperation, url, configuration)
+}
+
+const importDesignSystemOperation: V0Operation<DesignSystemsImportResponse> = {
+  id: 'designSystems.import',
+  method: 'POST',
+  response: 'json',
+}
+
+export type ImportDesignSystemInput = DesignSystemsImportData['body']
+export function useImportDesignSystem(
+  url: string,
+  configuration: V0MutationConfiguration<
+    DesignSystemsImportResponse,
+    DesignSystemsImportError,
+    DesignSystemsImportData['body']
+  > = {},
+) {
+  return useV0Mutation(importDesignSystemOperation, url, configuration)
+}
+
+const designSystemsOperation: V0Operation<DesignSystemsListResponse> = {
+  id: 'designSystems.list',
+  method: 'GET',
+  response: 'json',
+}
+
+export function useDesignSystems(
+  url: V0Url,
+  configuration: V0QueryConfiguration<DesignSystemsListResponse, DesignSystemsListError> = {},
+) {
+  return useV0Query<DesignSystemsListResponse, DesignSystemsListError, undefined>(
+    designSystemsOperation,
+    url,
+    undefined,
+    configuration,
+  )
 }
 
 const createMcpServerOperation: V0Operation<McpServersCreateResponse> = {

@@ -3,7 +3,7 @@
 import { buildClientParams, type Client, type Options as Options2, type TDataShape } from './client';
 import { client } from './client.gen';
 import { chatsCreateFromFilesResponseTransformer, chatsCreateFromRepoResponseTransformer, chatsCreateFromTemplateResponseTransformer, chatsCreateFromVercelProjectResponseTransformer, chatsCreateFromZipResponseTransformer, chatsCreateResponseTransformer, chatsDuplicateResponseTransformer, chatsGetPreviewResponseTransformer, chatsGetResponseTransformer, chatsListResponseTransformer, chatsRestoreMessageResponseTransformer, chatsUpdateFilesResponseTransformer, chatsUpdateResponseTransformer, mcpServersCreateResponseTransformer, mcpServersGetResponseTransformer, mcpServersListResponseTransformer, mcpServersUpdateResponseTransformer, messagesGetResponseTransformer, messagesListResponseTransformer, messagesResolveResponseTransformer, messagesSendResponseTransformer, securityChecksGetResponseTransformer, usageGetActivityResponseTransformer, usageGetSummaryResponseTransformer, usageListEventsResponseTransformer, webhooksCreateResponseTransformer, webhooksGetResponseTransformer, webhooksUpdateResponseTransformer } from './transformers.gen';
-import type { ChatsCreateAsyncErrors, ChatsCreateAsyncResponses, ChatsCreateErrors, ChatsCreateFromFilesErrors, ChatsCreateFromFilesResponses, ChatsCreateFromRepoErrors, ChatsCreateFromRepoResponses, ChatsCreateFromTemplateErrors, ChatsCreateFromTemplateResponses, ChatsCreateFromVercelProjectErrors, ChatsCreateFromVercelProjectResponses, ChatsCreateFromVercelProjectWithMessageAsyncErrors, ChatsCreateFromVercelProjectWithMessageAsyncResponses, ChatsCreateFromZipErrors, ChatsCreateFromZipResponses, ChatsCreateResponses, ChatsCreateStreamErrors, ChatsCreateStreamResponses, ChatsCreateVercelProjectErrors, ChatsCreateVercelProjectResponses, ChatsDeleteErrors, ChatsDeleteResponses, ChatsDeployErrors, ChatsDeployResponses, ChatsDownloadArtifactErrors, ChatsDownloadArtifactResponses, ChatsDownloadFilesErrors, ChatsDownloadFilesResponses, ChatsDuplicateErrors, ChatsDuplicateResponses, ChatsGetConnectStatusErrors, ChatsGetConnectStatusResponses, ChatsGetErrors, ChatsGetFilesErrors, ChatsGetFilesResponses, ChatsGetPreviewErrors, ChatsGetPreviewResponses, ChatsGetResponses, ChatsListErrors, ChatsListResponses, ChatsRestoreMessageErrors, ChatsRestoreMessageResponses, ChatsResumeErrors, ChatsResumeResponses, ChatsSyncTemplateErrors, ChatsSyncTemplateResponses, ChatsUpdateErrors, ChatsUpdateFilesErrors, ChatsUpdateFilesResponses, ChatsUpdateResponses, McpServersCreateErrors, McpServersCreateResponses, McpServersDeleteErrors, McpServersDeleteResponses, McpServersGetErrors, McpServersGetResponses, McpServersListErrors, McpServersListResponses, McpServersUpdateErrors, McpServersUpdateResponses, MessagesGetErrors, MessagesGetResponses, MessagesListErrors, MessagesListResponses, MessagesResolveAsyncErrors, MessagesResolveAsyncResponses, MessagesResolveErrors, MessagesResolveResponses, MessagesResolveStreamErrors, MessagesResolveStreamResponses, MessagesSendAsyncErrors, MessagesSendAsyncResponses, MessagesSendErrors, MessagesSendResponses, MessagesSendStreamErrors, MessagesSendStreamResponses, MessagesStopErrors, MessagesStopResponses, PoolCreditLimitsGetDefaultErrors, PoolCreditLimitsGetDefaultResponses, PoolCreditLimitsMembersGetErrors, PoolCreditLimitsMembersGetResponses, PoolCreditLimitsMembersListErrors, PoolCreditLimitsMembersListResponses, PoolCreditLimitsMembersResetErrors, PoolCreditLimitsMembersResetResponses, PoolCreditLimitsMembersSetErrors, PoolCreditLimitsMembersSetResponses, PoolCreditLimitsMembersUpdateErrors, PoolCreditLimitsMembersUpdateResponses, PoolCreditLimitsSetDefaultErrors, PoolCreditLimitsSetDefaultResponses, SecurityChecksCreateErrors, SecurityChecksCreateResponses, SecurityChecksGetErrors, SecurityChecksGetResponses, SettingsAppendPreviewHostsErrors, SettingsAppendPreviewHostsResponses, SettingsDeletePreviewHostsErrors, SettingsDeletePreviewHostsResponses, SettingsGetPreviewHostsErrors, SettingsGetPreviewHostsResponses, SettingsSetPreviewHostsErrors, SettingsSetPreviewHostsResponses, UsageGetActivityErrors, UsageGetActivityResponses, UsageGetSummaryErrors, UsageGetSummaryResponses, UsageListEventsErrors, UsageListEventsResponses, WebhooksCreateErrors, WebhooksCreateResponses, WebhooksDeleteErrors, WebhooksDeleteResponses, WebhooksGetErrors, WebhooksGetResponses, WebhooksListErrors, WebhooksListResponses, WebhooksUpdateErrors, WebhooksUpdateResponses } from './types.gen';
+import type { ChatsCreateAsyncErrors, ChatsCreateAsyncResponses, ChatsCreateErrors, ChatsCreateFromFilesErrors, ChatsCreateFromFilesResponses, ChatsCreateFromRepoErrors, ChatsCreateFromRepoResponses, ChatsCreateFromTemplateErrors, ChatsCreateFromTemplateResponses, ChatsCreateFromVercelProjectErrors, ChatsCreateFromVercelProjectResponses, ChatsCreateFromVercelProjectWithMessageAsyncErrors, ChatsCreateFromVercelProjectWithMessageAsyncResponses, ChatsCreateFromZipErrors, ChatsCreateFromZipResponses, ChatsCreateResponses, ChatsCreateStreamErrors, ChatsCreateStreamResponses, ChatsCreateVercelProjectErrors, ChatsCreateVercelProjectResponses, ChatsDeleteErrors, ChatsDeleteResponses, ChatsDeployErrors, ChatsDeployResponses, ChatsDownloadArtifactErrors, ChatsDownloadArtifactResponses, ChatsDownloadFilesErrors, ChatsDownloadFilesResponses, ChatsDuplicateErrors, ChatsDuplicateResponses, ChatsGetConnectStatusErrors, ChatsGetConnectStatusResponses, ChatsGetErrors, ChatsGetFilesErrors, ChatsGetFilesResponses, ChatsGetPreviewErrors, ChatsGetPreviewResponses, ChatsGetResponses, ChatsListErrors, ChatsListResponses, ChatsRestoreMessageErrors, ChatsRestoreMessageResponses, ChatsResumeErrors, ChatsResumeResponses, ChatsSyncTemplateErrors, ChatsSyncTemplateResponses, ChatsUpdateErrors, ChatsUpdateFilesErrors, ChatsUpdateFilesResponses, ChatsUpdateResponses, DesignSystemsDeleteErrors, DesignSystemsDeleteResponses, DesignSystemsImportErrors, DesignSystemsImportResponses, DesignSystemsListErrors, DesignSystemsListResponses, McpServersCreateErrors, McpServersCreateResponses, McpServersDeleteErrors, McpServersDeleteResponses, McpServersGetErrors, McpServersGetResponses, McpServersListErrors, McpServersListResponses, McpServersUpdateErrors, McpServersUpdateResponses, MessagesGetErrors, MessagesGetResponses, MessagesListErrors, MessagesListResponses, MessagesResolveAsyncErrors, MessagesResolveAsyncResponses, MessagesResolveErrors, MessagesResolveResponses, MessagesResolveStreamErrors, MessagesResolveStreamResponses, MessagesSendAsyncErrors, MessagesSendAsyncResponses, MessagesSendErrors, MessagesSendResponses, MessagesSendStreamErrors, MessagesSendStreamResponses, MessagesStopErrors, MessagesStopResponses, PoolCreditLimitsGetDefaultErrors, PoolCreditLimitsGetDefaultResponses, PoolCreditLimitsMembersGetErrors, PoolCreditLimitsMembersGetResponses, PoolCreditLimitsMembersListErrors, PoolCreditLimitsMembersListResponses, PoolCreditLimitsMembersResetErrors, PoolCreditLimitsMembersResetResponses, PoolCreditLimitsMembersSetErrors, PoolCreditLimitsMembersSetResponses, PoolCreditLimitsMembersUpdateErrors, PoolCreditLimitsMembersUpdateResponses, PoolCreditLimitsSetDefaultErrors, PoolCreditLimitsSetDefaultResponses, SecurityChecksCreateErrors, SecurityChecksCreateResponses, SecurityChecksGetErrors, SecurityChecksGetResponses, SettingsAppendPreviewHostsErrors, SettingsAppendPreviewHostsResponses, SettingsDeletePreviewHostsErrors, SettingsDeletePreviewHostsResponses, SettingsGetPreviewHostsErrors, SettingsGetPreviewHostsResponses, SettingsSetPreviewHostsErrors, SettingsSetPreviewHostsResponses, UsageGetActivityErrors, UsageGetActivityResponses, UsageGetSummaryErrors, UsageGetSummaryResponses, UsageListEventsErrors, UsageListEventsResponses, WebhooksCreateErrors, WebhooksCreateResponses, WebhooksDeleteErrors, WebhooksDeleteResponses, WebhooksGetErrors, WebhooksGetResponses, WebhooksListErrors, WebhooksListResponses, WebhooksUpdateErrors, WebhooksUpdateResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean> = Options2<TData, ThrowOnError> & {
     /**
@@ -2205,6 +2205,115 @@ export class SecurityChecks extends HeyApiClient {
     }
 }
 
+export class DesignSystems extends HeyApiClient {
+    /**
+     * List Design Systems
+     *
+     * Lists the design systems saved to your personal scope and to the active team. Team-owned API keys list only the team.
+     */
+    public list<ThrowOnError extends boolean = false>(options?: Options<never, ThrowOnError>) {
+        return (options?.client ?? this.client).get<DesignSystemsListResponses, DesignSystemsListErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/design-systems',
+            ...options
+        });
+    }
+    
+    /**
+     * Import Design System
+     *
+     * Starts a chat that turns your design system sources into a saved design system. Returns immediately with the chat ID and message ID. The agent may stop to ask questions, including a review before it saves; answer them with an `answered-questions` task. When the design system is saved, the message carries a `save_design_system` agent action with the design system to pass in `skills`.
+     */
+    public import<ThrowOnError extends boolean = false>(parameters?: {
+        notes?: string;
+        githubSources?: Array<{
+            /**
+             * GitHub repository URL that contains the design system code, for example https://github.com/acme/ui.
+             */
+            url: string;
+            /**
+             * Branch to read. If omitted, v0 uses the repository default branch.
+             */
+            ref?: string;
+        }>;
+        docLinks?: Array<string>;
+        attachments?: Array<{
+            /**
+             * URL or data URI containing the attachment.
+             */
+            url: string;
+        } | {
+            /**
+             * Display name for the inline text attachment.
+             */
+            name?: string;
+            /**
+             * UTF-8 text content of the attachment.
+             */
+            content: string;
+        }>;
+        privacy?: 'public' | 'private' | 'team' | 'team-edit' | 'unlisted';
+        title?: string;
+        metadata?: {
+            [key: string]: string;
+        };
+        credentialAccess?: {
+            /**
+             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             */
+            sharedNpm?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.
+             */
+            vercel?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             */
+            github?: boolean;
+        };
+    }, options?: Options<never, ThrowOnError>) {
+        const params = buildClientParams([parameters], [{ args: [
+                    { in: 'body', key: 'notes' },
+                    { in: 'body', key: 'githubSources' },
+                    { in: 'body', key: 'docLinks' },
+                    { in: 'body', key: 'attachments' },
+                    { in: 'body', key: 'privacy' },
+                    { in: 'body', key: 'title' },
+                    { in: 'body', key: 'metadata' },
+                    { in: 'body', key: 'credentialAccess' }
+                ] }]);
+        return (options?.client ?? this.client).post<DesignSystemsImportResponses, DesignSystemsImportErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/design-systems/import',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
+    
+    /**
+     * Delete Design System
+     *
+     * Deletes a saved design system. Existing chats and projects built with it are not changed. This action is irreversible.
+     */
+    public delete<ThrowOnError extends boolean = false>(parameters: {
+        skillName: string;
+        scope: 'user' | 'team';
+    }, options?: Options<never, ThrowOnError>) {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'skillName' }, { in: 'query', key: 'scope' }] }]);
+        return (options?.client ?? this.client).delete<DesignSystemsDeleteResponses, DesignSystemsDeleteErrors, ThrowOnError>({
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/design-systems/{skillName}',
+            ...options,
+            ...params
+        });
+    }
+}
+
 export class McpServers extends HeyApiClient {
     /**
      * List MCP Servers
@@ -2916,6 +3025,11 @@ export class V0Sdk extends HeyApiClient {
     private _securityChecks?: SecurityChecks;
     get securityChecks(): SecurityChecks {
         return this._securityChecks ??= new SecurityChecks({ client: this.client });
+    }
+    
+    private _designSystems?: DesignSystems;
+    get designSystems(): DesignSystems {
+        return this._designSystems ??= new DesignSystems({ client: this.client });
     }
     
     private _mcpServers?: McpServers;

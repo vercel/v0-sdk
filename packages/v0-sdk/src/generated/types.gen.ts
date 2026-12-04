@@ -541,7 +541,7 @@ export type Message = {
          */
         summary: string;
         /**
-         * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
+         * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
          */
         data?: {
             /**
@@ -757,6 +757,19 @@ export type Message = {
              * Where v0 shows the artifact: embedded in the message (`inline`) or in a separate tab (`tab`).
              */
             display: 'tab' | 'inline';
+        } | {
+            /**
+             * Discriminator: a user- or team-scoped memory skill.
+             */
+            type: 'memory';
+            /**
+             * Whether the skill lives in user or team memory.
+             */
+            scope: 'user' | 'team';
+            /**
+             * Name of the memory skill to attach.
+             */
+            skillName: string;
         } | {
             outcome: 'running';
             /**
@@ -1173,7 +1186,7 @@ export type MessageListResponse = {
              */
             summary: string;
             /**
-             * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
+             * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
              */
             data?: {
                 /**
@@ -1389,6 +1402,19 @@ export type MessageListResponse = {
                  * Where v0 shows the artifact: embedded in the message (`inline`) or in a separate tab (`tab`).
                  */
                 display: 'tab' | 'inline';
+            } | {
+                /**
+                 * Discriminator: a user- or team-scoped memory skill.
+                 */
+                type: 'memory';
+                /**
+                 * Whether the skill lives in user or team memory.
+                 */
+                scope: 'user' | 'team';
+                /**
+                 * Name of the memory skill to attach.
+                 */
+                skillName: string;
             } | {
                 outcome: 'running';
                 /**
@@ -1819,7 +1845,7 @@ export type MessageStreamEvent = {
          */
         summary: string;
         /**
-         * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
+         * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
          */
         data?: {
             /**
@@ -2035,6 +2061,19 @@ export type MessageStreamEvent = {
              * Where v0 shows the artifact: embedded in the message (`inline`) or in a separate tab (`tab`).
              */
             display: 'tab' | 'inline';
+        } | {
+            /**
+             * Discriminator: a user- or team-scoped memory skill.
+             */
+            type: 'memory';
+            /**
+             * Whether the skill lives in user or team memory.
+             */
+            scope: 'user' | 'team';
+            /**
+             * Name of the memory skill to attach.
+             */
+            skillName: string;
         } | {
             outcome: 'running';
             /**
@@ -2375,6 +2414,59 @@ export type Files = {
          */
         encoding: 'utf8' | 'base64';
     }>;
+};
+
+/**
+ * A saved design system. Pass `type`, `scope`, and `skillName` as an entry in `skills` to build with it.
+ */
+export type DesignSystem = {
+    /**
+     * Design system skill source type.
+     */
+    type: 'memory';
+    /**
+     * Scope containing the design system skill.
+     */
+    scope: 'user' | 'team';
+    /**
+     * Name of the design system skill.
+     */
+    skillName: string;
+    /**
+     * Description of the design system.
+     */
+    description: string;
+    /**
+     * Optional colors used to represent the design system.
+     */
+    appearance?: {
+        /**
+         * Colors for the light theme.
+         */
+        light: {
+            /**
+             * Background color for the light theme.
+             */
+            background: string;
+            /**
+             * Foreground color for the light theme.
+             */
+            foreground: string;
+        };
+        /**
+         * Colors for the dark theme.
+         */
+        dark: {
+            /**
+             * Background color for the dark theme.
+             */
+            background: string;
+            /**
+             * Foreground color for the dark theme.
+             */
+            foreground: string;
+        };
+    };
 };
 
 export type McpServer = {
@@ -5679,11 +5771,11 @@ export type SecurityChecksGetResponses = {
              */
             status: 'confirmed' | 'dismissed';
             /**
-             * Why it is a risk, or which code handles it when dismissed.
+             * Why it is a risk, or which code handles it when dismissed, as Markdown.
              */
             explanation: string;
             /**
-             * The suggested fix for a confirmed finding.
+             * The suggested fix for a confirmed finding, as Markdown: one sentence, followed by a `diff` code block when the fix changes code.
              */
             fix: string | null;
         }>;
@@ -6379,7 +6471,7 @@ export type ChatsUpdateFilesResponses = {
                  */
                 summary: string;
                 /**
-                 * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
+                 * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
                  */
                 data?: {
                     /**
@@ -6595,6 +6687,19 @@ export type ChatsUpdateFilesResponses = {
                      * Where v0 shows the artifact: embedded in the message (`inline`) or in a separate tab (`tab`).
                      */
                     display: 'tab' | 'inline';
+                } | {
+                    /**
+                     * Discriminator: a user- or team-scoped memory skill.
+                     */
+                    type: 'memory';
+                    /**
+                     * Whether the skill lives in user or team memory.
+                     */
+                    scope: 'user' | 'team';
+                    /**
+                     * Name of the memory skill to attach.
+                     */
+                    skillName: string;
                 } | {
                     outcome: 'running';
                     /**
@@ -7228,7 +7333,7 @@ export type ChatsRestoreMessageResponses = {
                  */
                 summary: string;
                 /**
-                 * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact` and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
+                 * Structured payload for actions that carry data. Present on `ask_user_questions`, `exit_plan_mode`, `get_or_request_integration`, and `configure_vercel_connect` parts when the agent is waiting on you, and on `show_artifact`, `save_design_system`, and `security_review` parts. Narrow by the part `name`: the presence of `data` alone does not mean the agent is waiting on you. Omitted for actions that do not carry structured data.
                  */
                 data?: {
                     /**
@@ -7444,6 +7549,19 @@ export type ChatsRestoreMessageResponses = {
                      * Where v0 shows the artifact: embedded in the message (`inline`) or in a separate tab (`tab`).
                      */
                     display: 'tab' | 'inline';
+                } | {
+                    /**
+                     * Discriminator: a user- or team-scoped memory skill.
+                     */
+                    type: 'memory';
+                    /**
+                     * Whether the skill lives in user or team memory.
+                     */
+                    scope: 'user' | 'team';
+                    /**
+                     * Name of the memory skill to attach.
+                     */
+                    skillName: string;
                 } | {
                     outcome: 'running';
                     /**
@@ -7965,6 +8083,261 @@ export type SecurityChecksCreateResponses = {
 };
 
 export type SecurityChecksCreateResponse = SecurityChecksCreateResponses[keyof SecurityChecksCreateResponses];
+
+export type DesignSystemsListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/design-systems';
+};
+
+export type DesignSystemsListErrors = {
+    /**
+     * Response for status 401
+     */
+    401: Error;
+    /**
+     * Response for status 500
+     */
+    500: Error;
+};
+
+export type DesignSystemsListError = DesignSystemsListErrors[keyof DesignSystemsListErrors];
+
+export type DesignSystemsListResponses = {
+    /**
+     * Response for status 200
+     */
+    200: Array<{
+        /**
+         * Design system skill source type.
+         */
+        type: 'memory';
+        /**
+         * Scope containing the design system skill.
+         */
+        scope: 'user' | 'team';
+        /**
+         * Name of the design system skill.
+         */
+        skillName: string;
+        /**
+         * Description of the design system.
+         */
+        description: string;
+        /**
+         * Optional colors used to represent the design system.
+         */
+        appearance?: {
+            /**
+             * Colors for the light theme.
+             */
+            light: {
+                /**
+                 * Background color for the light theme.
+                 */
+                background: string;
+                /**
+                 * Foreground color for the light theme.
+                 */
+                foreground: string;
+            };
+            /**
+             * Colors for the dark theme.
+             */
+            dark: {
+                /**
+                 * Background color for the dark theme.
+                 */
+                background: string;
+                /**
+                 * Foreground color for the dark theme.
+                 */
+                foreground: string;
+            };
+        };
+    }>;
+};
+
+export type DesignSystemsListResponse = DesignSystemsListResponses[keyof DesignSystemsListResponses];
+
+export type DesignSystemsImportData = {
+    body: {
+        /**
+         * Instructions for v0 about the design system, such as which package to use or what to emphasize.
+         */
+        notes?: string;
+        /**
+         * GitHub repositories v0 reads the design system from. Supports public repositories and private repositories connected through Vercel. Maximum 3.
+         */
+        githubSources?: Array<{
+            /**
+             * GitHub repository URL that contains the design system code, for example https://github.com/acme/ui.
+             */
+            url: string;
+            /**
+             * Branch to read. If omitted, v0 uses the repository default branch.
+             */
+            ref?: string;
+        }>;
+        /**
+         * Documentation or Storybook `http` or `https` URLs for the design system. Maximum 10.
+         */
+        docLinks?: Array<string>;
+        /**
+         * Files that describe the design system, such as package tarballs, theme files, or screenshots. Provide either a URL or data URI, or inline UTF-8 text content.
+         */
+        attachments?: Array<{
+            /**
+             * URL or data URI containing the attachment.
+             */
+            url: string;
+        } | {
+            /**
+             * Display name for the inline text attachment.
+             */
+            name?: string;
+            /**
+             * UTF-8 text content of the attachment.
+             */
+            content: string;
+        }>;
+        /**
+         * Visibility setting for the new chat.
+         */
+        privacy?: 'public' | 'private' | 'team' | 'team-edit' | 'unlisted';
+        /**
+         * Title for the new chat.
+         */
+        title?: string;
+        /**
+         * Arbitrary key-value data to attach to the chat.
+         */
+        metadata?: {
+            [key: string]: string;
+        };
+        /**
+         * Credentials the chat's sandbox may use.
+         */
+        credentialAccess?: {
+            /**
+             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             */
+            sharedNpm?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.
+             */
+            vercel?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             */
+            github?: boolean;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/design-systems/import';
+};
+
+export type DesignSystemsImportErrors = {
+    /**
+     * Response for status 401
+     */
+    401: Error;
+    /**
+     * Response for status 403
+     */
+    403: Error;
+    /**
+     * Response for status 404
+     */
+    404: Error;
+    /**
+     * Response for status 422
+     */
+    422: Error;
+    /**
+     * Response for status 429
+     */
+    429: Error;
+    /**
+     * Response for status 500
+     */
+    500: Error;
+};
+
+export type DesignSystemsImportError = DesignSystemsImportErrors[keyof DesignSystemsImportErrors];
+
+export type DesignSystemsImportResponses = {
+    /**
+     * Response for status 202
+     */
+    202: {
+        /**
+         * Unique chat identifier.
+         */
+        chatId: string;
+        /**
+         * ID of the assistant message that will receive the response. Poll this message by ID and check its finishReason field to detect completion.
+         */
+        messageId: string;
+    };
+};
+
+export type DesignSystemsImportResponse = DesignSystemsImportResponses[keyof DesignSystemsImportResponses];
+
+export type DesignSystemsDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Name of the design system skill.
+         */
+        skillName: string;
+    };
+    query: {
+        /**
+         * Scope containing the design system.
+         */
+        scope: 'user' | 'team';
+    };
+    url: '/design-systems/{skillName}';
+};
+
+export type DesignSystemsDeleteErrors = {
+    /**
+     * Response for status 401
+     */
+    401: Error;
+    /**
+     * Response for status 403
+     */
+    403: Error;
+    /**
+     * Response for status 404
+     */
+    404: Error;
+    /**
+     * Response for status 422
+     */
+    422: Error;
+    /**
+     * Response for status 500
+     */
+    500: Error;
+};
+
+export type DesignSystemsDeleteError = DesignSystemsDeleteErrors[keyof DesignSystemsDeleteErrors];
+
+export type DesignSystemsDeleteResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: true;
+    };
+};
+
+export type DesignSystemsDeleteResponse = DesignSystemsDeleteResponses[keyof DesignSystemsDeleteResponses];
 
 export type McpServersListData = {
     body?: never;

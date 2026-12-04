@@ -25,6 +25,12 @@ describe('generated hook surface', () => {
     expect(Object.keys(V0_REACT_OPERATION_HOOKS).filter(hasNoHook)).toEqual([])
   })
 
+  test('uses semantic names for design system hooks', () => {
+    expect(V0_REACT_OPERATION_HOOKS['designSystems.list']).toBe('useDesignSystems')
+    expect(V0_REACT_OPERATION_HOOKS['designSystems.import']).toBe('useImportDesignSystem')
+    expect(V0_REACT_OPERATION_HOOKS['designSystems.delete']).toBe('useDeleteDesignSystem')
+  })
+
   test('uses the confirmed semantic names and streaming defaults', () => {
     expect(V0_REACT_OPERATION_HOOKS['chats.getPreview']).toBe('usePreview')
     expect(V0_REACT_OPERATION_HOOKS['chats.getFiles']).toBe('useFiles')

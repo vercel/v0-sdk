@@ -7,6 +7,8 @@ import {
   useChat,
   useChats,
   useCreateChatFromVercelProjectWithMessageAsync,
+  useDeleteDesignSystem,
+  useDesignSystems,
   useDownloadChatFiles,
   useMessagesInfinite,
   useSendMessage,
@@ -226,6 +228,51 @@ describe('v0 React hooks', () => {
     expect(request?.method).toBe('POST')
     expect(request?.url).toBe('http://localhost/api/v0/chats/chat_1/messages/assistant_1/stop')
     expect(await request?.clone().text()).toBe('')
+  })
+
+  test('deletes a design system with scope in the URL and refreshes the list', async () => {
+    const designSystem = {
+      type: 'memory',
+      scope: 'team',
+      skillName: 'acme',
+      description: 'Acme UI',
+    } as const
+    const listUrl = 'http://localhost/api/v0/design-systems'
+    const deleteUrl = `${listUrl}/acme?scope=team`
+    let request: Request | undefined
+    let list: ReturnType<typeof useDesignSystems> | undefined
+    let remove: ReturnType<typeof useDeleteDesignSystem> | undefined
+
+    function Fixture() {
+      const result = useDesignSystems(listUrl, {
+        request: { fetch: async () => Response.json(request ? [] : [designSystem]) },
+      })
+      void result.data
+      list = result
+      remove = useDeleteDesignSystem(deleteUrl, {
+        request: {
+          fetch: async (input) => {
+            request = input instanceof Request ? input : new Request(input)
+            return Response.json({ success: true })
+          },
+        },
+      })
+      return null
+    }
+
+    renderer = await renderV0Hook(<Fixture />)
+    await flush()
+    expect(list?.data).toEqual([designSystem])
+
+    await act(async () => {
+      expect(await remove!.trigger()).toEqual({ success: true })
+    })
+    await flush()
+
+    expect(request?.method).toBe('DELETE')
+    expect(request?.url).toBe(deleteUrl)
+    expect(await request?.text()).toBe('')
+    expect(list?.data).toEqual([])
   })
 
   test('downloads ZIP responses imperatively as Blob values', async () => {

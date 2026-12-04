@@ -84,6 +84,9 @@ const semanticNames = {
   'chats.deploy': 'useDeployChat',
   'chats.createVercelProject': 'useCreateProject',
   'chats.resume': 'useResumeChat',
+  'designSystems.list': 'useDesignSystems',
+  'designSystems.import': 'useImportDesignSystem',
+  'designSystems.delete': 'useDeleteDesignSystem',
   'mcpServers.list': 'useMcpServers',
   'mcpServers.create': 'useCreateMcpServer',
   'mcpServers.get': 'useMcpServer',
@@ -119,7 +122,7 @@ const mutationInvalidations: Partial<Record<V0SdkOperationId, readonly V0SdkOper
   'chats.restoreMessage': ['chats.getFiles', 'messages.list'],
   'chats.update': ['chats.get', 'chats.list'],
   'chats.updateFiles': ['chats.getFiles', 'messages.list'],
-  // Members without their own setting follow the team default.
+  'designSystems.delete': ['designSystems.list'],
 }
 
 const paginationCursorPaths: Partial<Record<V0SdkOperationId, string>> = {
@@ -234,7 +237,10 @@ function render(operations: Operation[]): string {
   const typeImports = new Set<string>()
   const transformerImports = new Set<string>()
   for (const operation of operations) {
-    if (operation.queryParameters.length || operation.hasBody) {
+    const rendersQuery =
+      operation.paginated || (operation.httpMethod === 'GET' && operation.responseKind !== 'blob')
+    // Mutation query parameters belong in the caller's URL, not in the trigger input.
+    if (rendersQuery ? operation.queryParameters.length > 0 : operation.hasBody) {
       typeImports.add(`${operation.typePrefix}Data`)
     }
     typeImports.add(`${operation.typePrefix}Error`)
