@@ -875,7 +875,7 @@ export type Message = {
      */
     finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
     /**
-     * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+     * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
      */
     filesStatus: 'pending' | 'ready' | 'failed' | null;
     /**
@@ -1520,7 +1520,7 @@ export type MessageListResponse = {
          */
         finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
         /**
-         * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+         * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
          */
         filesStatus: 'pending' | 'ready' | 'failed' | null;
         /**
@@ -2179,7 +2179,7 @@ export type MessageStreamEvent = {
      */
     finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
     /**
-     * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+     * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
      */
     filesStatus: 'pending' | 'ready' | 'failed' | null;
     /**
@@ -3358,6 +3358,10 @@ export type ChatsCreateErrors = {
      */
     404: Error;
     /**
+     * Response for status 409
+     */
+    409: Error;
+    /**
      * Response for status 422
      */
     422: Error;
@@ -3431,6 +3435,10 @@ export type ChatsCreateFromFilesErrors = {
      */
     404: Error;
     /**
+     * Response for status 409
+     */
+    409: Error;
+    /**
      * Response for status 422
      */
     422: Error;
@@ -3490,6 +3498,10 @@ export type ChatsCreateFromZipErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -3560,6 +3572,10 @@ export type ChatsCreateFromRepoErrors = {
      */
     404: Error;
     /**
+     * Response for status 409
+     */
+    409: Error;
+    /**
      * Response for status 422
      */
     422: Error;
@@ -3619,6 +3635,10 @@ export type ChatsCreateFromTemplateErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -3764,6 +3784,10 @@ export type ChatsCreateFromVercelProjectWithMessageAsyncErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -4070,6 +4094,10 @@ export type ChatsCreateAsyncErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -4393,6 +4421,10 @@ export type MessagesSendErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -4983,6 +5015,10 @@ export type MessagesSendAsyncErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -6094,6 +6130,10 @@ export type ChatsGetPreviewErrors = {
      */
     404: Error;
     /**
+     * Response for status 409
+     */
+    409: Error;
+    /**
      * Response for status 422
      */
     422: Error;
@@ -6805,7 +6845,7 @@ export type ChatsUpdateFilesResponses = {
              */
             finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
             /**
-             * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+             * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
              */
             filesStatus: 'pending' | 'ready' | 'failed' | null;
             /**
@@ -7667,7 +7707,7 @@ export type ChatsRestoreMessageResponses = {
              */
             finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
             /**
-             * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+             * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
              */
             filesStatus: 'pending' | 'ready' | 'failed' | null;
             /**
@@ -7804,6 +7844,10 @@ export type ChatsDuplicateErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -8252,6 +8296,10 @@ export type DesignSystemsImportErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
