@@ -1,0 +1,24 @@
+## TLDR
+
+Readers of the package README now see how to pass per-call request options and set a `signal` time limit. This PR changes no code or runtime behavior.
+
+## Why
+
+Developers who need a per-call time limit find no mention of per-call options in the Usage section. Callers cannot tell that SDK methods accept `signal` directly ([VFP-154](https://linear.app/vercel/issue/VFP-154)).
+
+## Changes
+
+- [`packages/v0-sdk/README.md`](https://github.com/vercel/v0-sdk/blob/78d24d3ee9a8a37c1ff4576d8f5dbebee24d4c68/packages/v0-sdk/README.md#L35-L37): Document per-call request options and add a `v0.chats.get` example with `AbortSignal.timeout(30_000)` ([`sdk.gen.ts:718-729`](https://github.com/vercel/v0-sdk/blob/78d24d3ee9a8a37c1ff4576d8f5dbebee24d4c68/packages/v0-sdk/src/generated/sdk.gen.ts#L718-L729), [`types.gen.ts:13-14`](https://github.com/vercel/v0-sdk/blob/78d24d3ee9a8a37c1ff4576d8f5dbebee24d4c68/packages/v0-sdk/src/generated/client/types.gen.ts#L13-L14))
+
+## Limits and open questions
+
+- The ticket stays open for a client `timeoutMs` option and a timeout error `code`
+
+## Tests
+
+- No test: the change is README text
+- `oxfmt --check` passed on the README. `bun run ci` did not run locally
+- To check by hand: call `v0.chats.get({ chatId }, { signal: AbortSignal.timeout(200) })` with a `fetch` that does not answer. The call returns an `error` after 200 ms
+
+
+_Originally posted by @qiao in https://github.com/vercel/v0-sdk/pull/288_
