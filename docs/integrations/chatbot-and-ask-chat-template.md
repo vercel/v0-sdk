@@ -16,91 +16,35 @@ The server package `v0` is the shared integration boundary. Keep `V0_API_KEY` se
 
 ## Chatbot integration
 
-Install the server SDK in the chatbot repository:
+The chatbot repository now contains a server-only adapter in `lib/v0.server.ts` and authenticated routes:
 
-```bash
-pnpm add v0
-```
+- `POST /api/v0/chats` creates a v0 chat.
+- `POST /api/v0/chats/:chatId/messages` proxies the v0 SSE message stream.
+- `POST /api/v0/chats/:chatId/resume` resumes an existing stream.
 
-Add a server route such as `app/api/v0/chats/route.ts`:
+The routes require a server-to-server bearer token named `V0_PROXY_TOKEN`. The upstream API key is read only from `V0_API_KEY`. Neither secret is sent to browser code. Do not expose these endpoints to a browser client unless that client has a separate trusted server-side authentication flow.
 
-```ts
-import { v0 } from "v0";
-
-export async function POST(request: Request) {
-  const { message } = (await request.json()) as { message?: string };
-
-  if (!process.env.V0_API_KEY) {
-    return Response.json({ error: "V0_API_KEY is not configured" }, { status: 503 });
-  }
-
-  if (typeof message !== "string" || message.trim().length === 0) {
-    return Response.json({ error: "message is required" }, { status: 400 });
-  }
-
-  const result = await v0.chats.create({ message: message.trim() });
-
-  if (result.error) {
-    return Response.json({ error: result.error.message }, { status: 502 });
-  }
-
-  return Response.json({ chat: result.data.chat });
-}
-```
-
-The existing Anthropic/Fireworks/Groq chat route remains unchanged. This adds v0 app generation as a separate server capability without forcing an AI SDK major-version migration.
+The adapter calls the v0 API v2 contract directly (`https://api.v0.dev/v2`) and preserves the upstream SSE body. It does not install `@v0-sdk/react`, so the chatbot remains on AI SDK 5 without a peer-dependency conflict with the SDK React package's AI SDK 7 requirement.
 
 ## eve template integration
 
-Install the server SDK in the eve template repository:
+The eve template now contains `agent/lib/v0.ts` and the auto-discovered tool `agent/tools/v0_create_chat.ts`. The tool creates a v0 chat from a validated prompt and returns its chat ID to the agent. It runs server-side and reads `V0_API_KEY` only from the environment.
 
-```bash
-pnpm add v0
-```
-
-Add an eve tool at `agent/tools/v0_create_chat.ts`:
-
-```ts
-import { v0 } from "v0";
-import { defineTool } from "eve/tools";
-import { z } from "zod";
-
-export default defineTool({
-  description: "Create a v0-generated application from a natural-language request.",
-  inputSchema: z.object({ message: z.string().min(1) }),
-  async execute({ message }) {
-    if (!process.env.V0_API_KEY) {
-      throw new Error("V0_API_KEY is not configured");
-    }
-
-    const result = await v0.chats.create({ message });
-
-    if (result.error) {
-      throw new Error(result.error.message);
-    }
-
-    return {
-      chatId: result.data.chat.id,
-    };
-  },
-});
-```
-
-This keeps eve as the agent/orchestration runtime and exposes v0 generation as a narrowly scoped tool. Do not replace eve, auth, chat persistence, or memory with copied code from another repository.
+The tool uses the v0 API v2 create-chat endpoint directly. It does not replace eve, the existing app authentication, chat persistence, or memory. Streaming follow-up can be added through the same v0 message-stream endpoint when the agent workflow requires it.
 
 ## Environment and security
 
-Set `V0_API_KEY` only in the server-side environment for each Preview deployment. Do not commit secrets, add the key to `.env.example` with a real value, or expose it to client-side code.
+Set `V0_API_KEY` only in the server-side environment for each Preview deployment. For the chatbot proxy routes, also set `V0_PROXY_TOKEN` as a separate high-entropy server-to-server credential. Do not commit either secret or expose either to client-side code.
 
 The existing starter modes in `ask-chat-template` remain independent. Database, Blob, Neon, Upstash, Sign in with Vercel, and Vercel Connect provisioning are not required for the basic v0 tool, and no paid service should be provisioned as part of this integration.
 
 ## Validation gates
 
-1. Install the SDK and regenerate the lockfile with the repository's pinned package manager.
+1. Keep the v0 API adapter server-side; no client SDK dependency or lockfile change is required for the current integration.
 2. Run typecheck and production build.
-3. Test the chatbot route with missing key, invalid payload, API error, and successful response.
+3. Test the chatbot routes with missing proxy token (503), invalid token (401), invalid payload (400), upstream API error (502), and successful create/stream/resume requests.
 4. Test the eve tool with missing key, API error, and successful response.
 5. Confirm the API key is absent from browser bundles and client network requests.
 6. Verify each Preview independently before considering any merge.
 
-This is an integration contract and implementation reference. The application repositories are not modified by this document alone.
+The companion repositories contain the adapter implementations on their staging branches; this document records their integration contract.
