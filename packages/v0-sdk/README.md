@@ -34,6 +34,16 @@ console.log(preview.data?.url)
 
 The default `v0` client uses `V0_API_KEY` when present, otherwise it falls back to Vercel OIDC auth for server-side code deployed on Vercel. Use `createV0Client` when you need custom auth or client options.
 
+Each method accepts request options as its last argument. To set a time limit for one call, pass a `signal`:
+
+```ts
+const chat = await v0.chats.get({ chatId: 'chat_abc123' }, { signal: AbortSignal.timeout(30_000) })
+
+if (chat.error) {
+  throw new Error(chat.error.message)
+}
+```
+
 ## Design Mode
 
 Use `createDesignModeBridge` from **`v0/browser`** to connect your frontend to the Design Mode runtime already injected into v0's proxied VM previews. It enables the editor, receives Apply requests, normalizes screenshots and instructions, and exposes selection/layer state. It has no React dependency and never reads an API key or calls the v0 API.
