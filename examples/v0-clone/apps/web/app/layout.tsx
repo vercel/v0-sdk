@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import { ThemeProvider } from 'next-themes'
+import { Analytics } from '@vercel/analytics/next'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AppShell } from '@/components/layout/app-shell'
 import { PreviewProxyProvider } from '@/components/preview/preview-proxy-provider'
@@ -44,6 +45,7 @@ export default async function RootLayout({
             </TooltipProvider>
           </PreviewProxyProvider>
         </ThemeProvider>
+        <Analytics />
       </body>
     </html>
   )

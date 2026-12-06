@@ -27,6 +27,7 @@
       "dependencies": {
         "@ai-sdk/react": "^4.0.34",
         "@v0-sdk/react": "workspace:*",
+        "@vercel/analytics": "^2.0.1",
         "ai": "^7.0.31",
         "next": "16.2.4",
         "react": "19.2.5",
@@ -45,6 +46,7 @@
       "name": "@v0-clone/preview-proxy",
       "version": "0.1.0",
       "dependencies": {
+        "@vercel/analytics": "^2.0.1",
         "@vercel/related-projects": "^1.1.0",
         "next": "16.2.4",
         "react": "19.2.5",
@@ -64,6 +66,7 @@
       "dependencies": {
         "@ai-sdk/react": "4.0.34",
         "@v0-sdk/react": "workspace:*",
+        "@vercel/analytics": "^2.0.1",
         "@vercel/related-projects": "^1.1.0",
         "ai": "7.0.31",
         "class-variance-authority": "^0.7.1",
@@ -782,6 +785,8 @@
     "@v0-sdk/ai-tools": ["@v0-sdk/ai-tools@workspace:packages/ai-tools"],
 
     "@v0-sdk/react": ["@v0-sdk/react@workspace:packages/react"],
+
+    "@vercel/analytics": ["@vercel/analytics@2.0.1", "", { "peerDependencies": { "@remix-run/react": "^2", "@sveltejs/kit": "^1 || ^2", "next": ">= 13", "nuxt": ">= 3", "react": "^18 || ^19 || ^19.0.0-rc", "svelte": ">= 4", "vue": "^3", "vue-router": "^4" }, "optionalPeers": ["@remix-run/react", "@sveltejs/kit", "next", "nuxt", "react", "svelte", "vue", "vue-router"] }, "sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g=="],
 
     "@vercel/cli-config": ["@vercel/cli-config@0.2.0", "", { "dependencies": { "xdg-app-paths": "5", "zod": "4.1.11" } }, "sha512-fJRRRB7734BDuXZ89yBEaA2ncYhH7bWX30mk04W80J6VAfQc+4iB8lyzAdaGpFV3/vNlkt9VZt+/uoQoWX6UsQ=="],
 
