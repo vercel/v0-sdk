@@ -81,7 +81,6 @@ export default defineTool({
 
     return {
       chatId: result.data.chat.id,
-      webUrl: result.data.chat.webUrl,
     };
   },
 });
