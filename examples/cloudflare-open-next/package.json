@@ -1,0 +1,14 @@
+{
+  "name": "cloudflare-open-next-template",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:worker": "opennextjs-cloudflare build",
+    "preview:worker": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "dry-run:worker": "opennextjs-cloudflare build && wrangler deploy --dry-run"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
+    "wrangler": "4.171.0"
+  }
+}
