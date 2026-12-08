@@ -11,6 +11,7 @@
   "dependencies": {
     "@ai-sdk/react": "^4.0.34",
     "@v0-sdk/react": "workspace:*",
+    "@vercel/analytics": "^2.0.1",
     "ai": "^7.0.31",
     "next": "16.2.4",
     "react": "19.2.5",
