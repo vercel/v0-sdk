@@ -101,6 +101,15 @@ bun run ci # Every check CI runs, the Turborepo tasks tagged `ci`
 
 The generated SDK is built from [`packages/v0-sdk/openapi.json`](./packages/v0-sdk/openapi.json) with [`@hey-api/openapi-ts`](https://heyapi.dev/openapi-ts/get-started).
 
+## Cloudflare OpenNext template
+
+A shared baseline for existing Next.js applications targeting Cloudflare Workers is maintained in `examples/cloudflare-open-next`.
+
+- Pin `@opennextjs/cloudflare@1.20.20` and `wrangler@4.171.0`; use Node.js 22.12 or newer.
+- Keep each application’s own package-manager lockfile and build it independently.
+- Keep `open-next.config.ts` beside the Next.js application and adapt the Worker name in `wrangler.jsonc`.
+- CI runs `wrangler deploy --dry-run` only and enforces the project’s strict gzip gate of less than 3 MiB. It does not deploy a Worker.
+
 ## License
 
 Apache 2.0

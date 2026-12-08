@@ -13,13 +13,14 @@
     "generate": "turbo run generate",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "ci": "turbo run lint fmt:check check:versions generate build typecheck test --filter=tag:ci",
+    "ci": "bun run check:opennext-template && turbo run lint fmt:check check:versions generate build typecheck test --filter=tag:ci",
     "dev:v0-clone": "bun --env-file=examples/v0-clone/.env.local run turbo run dev --filter='./examples/v0-clone/apps/*'",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "check:versions": "sh scripts/check-versions.sh"
+    "check:versions": "sh scripts/check-versions.sh",
+    "check:opennext-template": "sh scripts/check-opennext-template.sh"
   },
   "devDependencies": {
     "oxfmt": "^0.55.0",
