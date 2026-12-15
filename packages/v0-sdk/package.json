@@ -47,7 +47,7 @@
     "prepublishOnly": "bun run generate && bun run build"
   },
   "dependencies": {
-    "@vercel/oidc": "^3.5.0",
+    "@vercel/oidc": "^5.0.2",
     "bidc": "0.0.3",
     "jsondiffpatch": "^0.7.2"
   },
