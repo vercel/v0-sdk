@@ -498,6 +498,10 @@ export type Message = {
              */
             type: 'ALLOW_DYNAMIC_TOOL_STRICT';
             /**
+             * The pending tool call ID. Pass it back unchanged when resolving.
+             */
+            toolCallId?: string;
+            /**
              * The tool this permission authorizes.
              */
             toolName: string;
@@ -875,7 +879,7 @@ export type Message = {
      */
     finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
     /**
-     * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+     * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
      */
     filesStatus: 'pending' | 'ready' | 'failed' | null;
     /**
@@ -1142,6 +1146,10 @@ export type MessageListResponse = {
                  * Permission grant type.
                  */
                 type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+                /**
+                 * The pending tool call ID. Pass it back unchanged when resolving.
+                 */
+                toolCallId?: string;
                 /**
                  * The tool this permission authorizes.
                  */
@@ -1520,7 +1528,7 @@ export type MessageListResponse = {
          */
         finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
         /**
-         * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+         * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
          */
         filesStatus: 'pending' | 'ready' | 'failed' | null;
         /**
@@ -1801,6 +1809,10 @@ export type MessageStreamEvent = {
              * Permission grant type.
              */
             type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+            /**
+             * The pending tool call ID. Pass it back unchanged when resolving.
+             */
+            toolCallId?: string;
             /**
              * The tool this permission authorizes.
              */
@@ -2179,7 +2191,7 @@ export type MessageStreamEvent = {
      */
     finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
     /**
-     * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+     * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
      */
     filesStatus: 'pending' | 'ready' | 'failed' | null;
     /**
@@ -3063,6 +3075,10 @@ export type UsageEventList = {
              */
             total: number;
             /**
+             * Vercel token rate fee in credits, or 0 when not charged.
+             */
+            vercelTokenRate: number;
+            /**
              * Credits charged after a full waiver.
              */
             charged: number;
@@ -3269,7 +3285,7 @@ export type ChatsCreateData = {
             content: string;
         }>;
         /**
-         * MCP server IDs to enable. When omitted, uses default enabled servers.
+         * Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.
          */
         mcpServerIds?: Array<string>;
         /**
@@ -3308,6 +3324,23 @@ export type ChatsCreateData = {
             skillName: string;
         }>;
         /**
+         * Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.
+         */
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
+        /**
          * Visibility setting for the new chat.
          */
         privacy?: 'public' | 'private' | 'team' | 'team-edit' | 'unlisted';
@@ -3322,11 +3355,11 @@ export type ChatsCreateData = {
             [key: string]: string;
         };
         /**
-         * Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.
+         * Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.
          */
         credentialAccess?: {
             /**
-             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
              */
             sharedNpm?: boolean;
             /**
@@ -3334,7 +3367,7 @@ export type ChatsCreateData = {
              */
             vercel?: boolean;
             /**
-             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             * Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.
              */
             github?: boolean;
         };
@@ -3357,6 +3390,10 @@ export type ChatsCreateErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -3431,6 +3468,10 @@ export type ChatsCreateFromFilesErrors = {
      */
     404: Error;
     /**
+     * Response for status 409
+     */
+    409: Error;
+    /**
      * Response for status 422
      */
     422: Error;
@@ -3491,6 +3532,10 @@ export type ChatsCreateFromZipErrors = {
      */
     404: Error;
     /**
+     * Response for status 409
+     */
+    409: Error;
+    /**
      * Response for status 422
      */
     422: Error;
@@ -3540,6 +3585,23 @@ export type ChatsCreateFromRepoData = {
         metadata?: {
             [key: string]: string;
         };
+        /**
+         * Brokered credentials the imported chat's sandbox may use.
+         */
+        credentialAccess?: {
+            /**
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
+             */
+            sharedNpm?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.
+             */
+            vercel?: boolean;
+            /**
+             * GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.
+             */
+            github?: boolean;
+        };
     };
     path?: never;
     query?: never;
@@ -3547,6 +3609,10 @@ export type ChatsCreateFromRepoData = {
 };
 
 export type ChatsCreateFromRepoErrors = {
+    /**
+     * Response for status 400
+     */
+    400: Error;
     /**
      * Response for status 401
      */
@@ -3559,6 +3625,10 @@ export type ChatsCreateFromRepoErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -3620,6 +3690,10 @@ export type ChatsCreateFromTemplateErrors = {
      */
     404: Error;
     /**
+     * Response for status 409
+     */
+    409: Error;
+    /**
      * Response for status 422
      */
     422: Error;
@@ -3664,6 +3738,23 @@ export type ChatsCreateFromVercelProjectData = {
         metadata?: {
             [key: string]: string;
         };
+        /**
+         * Brokered credentials the imported chat's sandbox may use.
+         */
+        credentialAccess?: {
+            /**
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
+             */
+            sharedNpm?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.
+             */
+            vercel?: boolean;
+            /**
+             * GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.
+             */
+            github?: boolean;
+        };
     };
     path?: never;
     query?: never;
@@ -3671,6 +3762,10 @@ export type ChatsCreateFromVercelProjectData = {
 };
 
 export type ChatsCreateFromVercelProjectErrors = {
+    /**
+     * Response for status 400
+     */
+    400: Error;
     /**
      * Response for status 401
      */
@@ -3729,6 +3824,23 @@ export type ChatsCreateFromVercelProjectWithMessageAsyncData = {
             [key: string]: string;
         };
         /**
+         * Brokered credentials the imported chat's sandbox may use.
+         */
+        credentialAccess?: {
+            /**
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
+             */
+            sharedNpm?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.
+             */
+            vercel?: boolean;
+            /**
+             * GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.
+             */
+            github?: boolean;
+        };
+        /**
          * The prompt or instruction to send to the model.
          */
         message: string;
@@ -3745,6 +3857,23 @@ export type ChatsCreateFromVercelProjectWithMessageAsyncData = {
              */
             imageGenerations: boolean;
         };
+        /**
+         * Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.
+         */
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
     };
     path?: never;
     query?: never;
@@ -3752,6 +3881,10 @@ export type ChatsCreateFromVercelProjectWithMessageAsyncData = {
 };
 
 export type ChatsCreateFromVercelProjectWithMessageAsyncErrors = {
+    /**
+     * Response for status 400
+     */
+    400: Error;
     /**
      * Response for status 401
      */
@@ -3764,6 +3897,10 @@ export type ChatsCreateFromVercelProjectWithMessageAsyncErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -3827,7 +3964,7 @@ export type ChatsCreateStreamData = {
             content: string;
         }>;
         /**
-         * MCP server IDs to enable. When omitted, uses default enabled servers.
+         * Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.
          */
         mcpServerIds?: Array<string>;
         /**
@@ -3866,6 +4003,23 @@ export type ChatsCreateStreamData = {
             skillName: string;
         }>;
         /**
+         * Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.
+         */
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
+        /**
          * Visibility setting for the new chat.
          */
         privacy?: 'public' | 'private' | 'team' | 'team-edit' | 'unlisted';
@@ -3880,11 +4034,11 @@ export type ChatsCreateStreamData = {
             [key: string]: string;
         };
         /**
-         * Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.
+         * Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.
          */
         credentialAccess?: {
             /**
-             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
              */
             sharedNpm?: boolean;
             /**
@@ -3892,7 +4046,7 @@ export type ChatsCreateStreamData = {
              */
             vercel?: boolean;
             /**
-             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             * Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.
              */
             github?: boolean;
         };
@@ -3982,7 +4136,7 @@ export type ChatsCreateAsyncData = {
             content: string;
         }>;
         /**
-         * MCP server IDs to enable. When omitted, uses default enabled servers.
+         * Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.
          */
         mcpServerIds?: Array<string>;
         /**
@@ -4021,6 +4175,23 @@ export type ChatsCreateAsyncData = {
             skillName: string;
         }>;
         /**
+         * Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.
+         */
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
+        /**
          * Visibility setting for the new chat.
          */
         privacy?: 'public' | 'private' | 'team' | 'team-edit' | 'unlisted';
@@ -4035,11 +4206,11 @@ export type ChatsCreateAsyncData = {
             [key: string]: string;
         };
         /**
-         * Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.
+         * Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.
          */
         credentialAccess?: {
             /**
-             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
              */
             sharedNpm?: boolean;
             /**
@@ -4047,7 +4218,7 @@ export type ChatsCreateAsyncData = {
              */
             vercel?: boolean;
             /**
-             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             * Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.
              */
             github?: boolean;
         };
@@ -4070,6 +4241,10 @@ export type ChatsCreateAsyncErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -4313,7 +4488,7 @@ export type MessagesSendData = {
             imageGenerations: boolean;
         };
         /**
-         * MCP server IDs to enable. When omitted, uses default enabled servers.
+         * Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.
          */
         mcpServerIds?: Array<string>;
         /**
@@ -4369,6 +4544,23 @@ export type MessagesSendData = {
              */
             skillName: string;
         }>;
+        /**
+         * Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.
+         */
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
     };
     path: {
         /**
@@ -4393,6 +4585,10 @@ export type MessagesSendErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -4631,7 +4827,7 @@ export type MessagesSendStreamData = {
             imageGenerations: boolean;
         };
         /**
-         * MCP server IDs to enable. When omitted, uses default enabled servers.
+         * Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.
          */
         mcpServerIds?: Array<string>;
         /**
@@ -4687,6 +4883,23 @@ export type MessagesSendStreamData = {
              */
             skillName: string;
         }>;
+        /**
+         * Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.
+         */
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
     };
     path: {
         /**
@@ -4903,7 +5116,7 @@ export type MessagesSendAsyncData = {
             imageGenerations: boolean;
         };
         /**
-         * MCP server IDs to enable. When omitted, uses default enabled servers.
+         * Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.
          */
         mcpServerIds?: Array<string>;
         /**
@@ -4959,6 +5172,23 @@ export type MessagesSendAsyncData = {
              */
             skillName: string;
         }>;
+        /**
+         * Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.
+         */
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
     };
     path: {
         /**
@@ -4983,6 +5213,10 @@ export type MessagesSendAsyncErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -5024,7 +5258,7 @@ export type MessagesResolveData = {
             /**
              * Names of MCP presets that were connected (e.g. "Linear", "Sentry"). Pass an empty array to skip.
              */
-            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog'>;
+            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog' | 'Amplitude' | 'Auth0'>;
             /**
              * Names of scripts that were applied.
              */
@@ -5073,6 +5307,10 @@ export type MessagesResolveData = {
              */
             permissions: Array<{
                 type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+                /**
+                 * The pending tool call ID. Pass it back unchanged when provided.
+                 */
+                toolCallId?: string;
                 /**
                  * The name of the tool being permitted.
                  */
@@ -5156,6 +5394,10 @@ export type MessagesResolveErrors = {
      * Response for status 500
      */
     500: Error;
+    /**
+     * Response for status 503
+     */
+    503: Error;
 };
 
 export type MessagesResolveError = MessagesResolveErrors[keyof MessagesResolveErrors];
@@ -5189,7 +5431,7 @@ export type MessagesResolveStreamData = {
             /**
              * Names of MCP presets that were connected (e.g. "Linear", "Sentry"). Pass an empty array to skip.
              */
-            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog'>;
+            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog' | 'Amplitude' | 'Auth0'>;
             /**
              * Names of scripts that were applied.
              */
@@ -5238,6 +5480,10 @@ export type MessagesResolveStreamData = {
              */
             permissions: Array<{
                 type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+                /**
+                 * The pending tool call ID. Pass it back unchanged when provided.
+                 */
+                toolCallId?: string;
                 /**
                  * The name of the tool being permitted.
                  */
@@ -5321,6 +5567,10 @@ export type MessagesResolveStreamErrors = {
      * Response for status 500
      */
     500: Error;
+    /**
+     * Response for status 503
+     */
+    503: Error;
 };
 
 export type MessagesResolveStreamError = MessagesResolveStreamErrors[keyof MessagesResolveStreamErrors];
@@ -5354,7 +5604,7 @@ export type MessagesResolveAsyncData = {
             /**
              * Names of MCP presets that were connected (e.g. "Linear", "Sentry"). Pass an empty array to skip.
              */
-            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog'>;
+            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog' | 'Amplitude' | 'Auth0'>;
             /**
              * Names of scripts that were applied.
              */
@@ -5403,6 +5653,10 @@ export type MessagesResolveAsyncData = {
              */
             permissions: Array<{
                 type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+                /**
+                 * The pending tool call ID. Pass it back unchanged when provided.
+                 */
+                toolCallId?: string;
                 /**
                  * The name of the tool being permitted.
                  */
@@ -5486,6 +5740,10 @@ export type MessagesResolveAsyncErrors = {
      * Response for status 500
      */
     500: Error;
+    /**
+     * Response for status 503
+     */
+    503: Error;
 };
 
 export type MessagesResolveAsyncError = MessagesResolveAsyncErrors[keyof MessagesResolveAsyncErrors];
@@ -6094,6 +6352,10 @@ export type ChatsGetPreviewErrors = {
      */
     404: Error;
     /**
+     * Response for status 409
+     */
+    409: Error;
+    /**
      * Response for status 422
      */
     422: Error;
@@ -6427,6 +6689,10 @@ export type ChatsUpdateFilesResponses = {
                      * Permission grant type.
                      */
                     type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+                    /**
+                     * The pending tool call ID. Pass it back unchanged when resolving.
+                     */
+                    toolCallId?: string;
                     /**
                      * The tool this permission authorizes.
                      */
@@ -6805,7 +7071,7 @@ export type ChatsUpdateFilesResponses = {
              */
             finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
             /**
-             * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+             * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
              */
             filesStatus: 'pending' | 'ready' | 'failed' | null;
             /**
@@ -7290,6 +7556,10 @@ export type ChatsRestoreMessageResponses = {
                      */
                     type: 'ALLOW_DYNAMIC_TOOL_STRICT';
                     /**
+                     * The pending tool call ID. Pass it back unchanged when resolving.
+                     */
+                    toolCallId?: string;
+                    /**
                      * The tool this permission authorizes.
                      */
                     toolName: string;
@@ -7667,7 +7937,7 @@ export type ChatsRestoreMessageResponses = {
              */
             finishReason: 'stop' | 'length' | 'content-filter' | 'tool-calls' | 'error' | 'other' | null;
             /**
-             * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages.
+             * Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages.
              */
             filesStatus: 'pending' | 'ready' | 'failed' | null;
             /**
@@ -7804,6 +8074,10 @@ export type ChatsDuplicateErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */
@@ -8217,11 +8491,11 @@ export type DesignSystemsImportData = {
             [key: string]: string;
         };
         /**
-         * Credentials the chat's sandbox may use.
+         * Brokered credentials the chat's sandbox may use.
          */
         credentialAccess?: {
             /**
-             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
              */
             sharedNpm?: boolean;
             /**
@@ -8229,7 +8503,7 @@ export type DesignSystemsImportData = {
              */
             vercel?: boolean;
             /**
-             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             * Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.
              */
             github?: boolean;
         };
@@ -8252,6 +8526,10 @@ export type DesignSystemsImportErrors = {
      * Response for status 404
      */
     404: Error;
+    /**
+     * Response for status 409
+     */
+    409: Error;
     /**
      * Response for status 422
      */

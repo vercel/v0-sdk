@@ -174,7 +174,9 @@ const chatsCreateInputSchema = z.object({
     .optional(),
   mcpServerIds: z
     .array(z.string())
-    .describe('MCP server IDs to enable. When omitted, uses default enabled servers.')
+    .describe(
+      'Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.',
+    )
     .optional(),
   skills: z
     .array(
@@ -200,6 +202,29 @@ const chatsCreateInputSchema = z.object({
       'Skills to force-attach to the chat. Supports skills.sh (`remote`), user/team memory (`memory`), and project (`project`) skills. Maximum 3.',
     )
     .optional(),
+  interaction: z
+    .object({
+      planMode: z
+        .boolean()
+        .describe(
+          'Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.',
+        )
+        .optional(),
+      questions: z
+        .boolean()
+        .describe('Let the agent pause to ask you clarifying questions. Defaults to `true`.')
+        .optional(),
+      integrations: z
+        .boolean()
+        .describe(
+          'Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.',
+        )
+        .optional(),
+    })
+    .describe(
+      'Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.',
+    )
+    .optional(),
   privacy: z
     .enum(['public', 'private', 'team', 'team-edit', 'unlisted'])
     .describe('Visibility setting for the new chat.')
@@ -214,7 +239,7 @@ const chatsCreateInputSchema = z.object({
       sharedNpm: z
         .boolean()
         .describe(
-          "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+          "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
         )
         .optional(),
       vercel: z
@@ -226,11 +251,13 @@ const chatsCreateInputSchema = z.object({
       github: z
         .boolean()
         .describe(
-          "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+          'Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.',
         )
         .optional(),
     })
-    .describe("Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.")
+    .describe(
+      "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
+    )
     .optional(),
 })
 
@@ -273,7 +300,9 @@ const chatsCreateAsyncInputSchema = z.object({
     .optional(),
   mcpServerIds: z
     .array(z.string())
-    .describe('MCP server IDs to enable. When omitted, uses default enabled servers.')
+    .describe(
+      'Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.',
+    )
     .optional(),
   skills: z
     .array(
@@ -299,6 +328,29 @@ const chatsCreateAsyncInputSchema = z.object({
       'Skills to force-attach to the chat. Supports skills.sh (`remote`), user/team memory (`memory`), and project (`project`) skills. Maximum 3.',
     )
     .optional(),
+  interaction: z
+    .object({
+      planMode: z
+        .boolean()
+        .describe(
+          'Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.',
+        )
+        .optional(),
+      questions: z
+        .boolean()
+        .describe('Let the agent pause to ask you clarifying questions. Defaults to `true`.')
+        .optional(),
+      integrations: z
+        .boolean()
+        .describe(
+          'Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.',
+        )
+        .optional(),
+    })
+    .describe(
+      'Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.',
+    )
+    .optional(),
   privacy: z
     .enum(['public', 'private', 'team', 'team-edit', 'unlisted'])
     .describe('Visibility setting for the new chat.')
@@ -313,7 +365,7 @@ const chatsCreateAsyncInputSchema = z.object({
       sharedNpm: z
         .boolean()
         .describe(
-          "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+          "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
         )
         .optional(),
       vercel: z
@@ -325,11 +377,13 @@ const chatsCreateAsyncInputSchema = z.object({
       github: z
         .boolean()
         .describe(
-          "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+          'Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.',
         )
         .optional(),
     })
-    .describe("Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.")
+    .describe(
+      "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
+    )
     .optional(),
 })
 
@@ -380,6 +434,29 @@ const chatsCreateFromRepoInputSchema = z.object({
     .record(z.string(), z.string())
     .describe('Arbitrary key-value data to attach to the chat.')
     .optional(),
+  credentialAccess: z
+    .object({
+      sharedNpm: z
+        .boolean()
+        .describe(
+          "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+        )
+        .optional(),
+      vercel: z
+        .boolean()
+        .describe(
+          "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+        )
+        .optional(),
+      github: z
+        .boolean()
+        .describe(
+          'GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.',
+        )
+        .optional(),
+    })
+    .describe("Brokered credentials the imported chat's sandbox may use.")
+    .optional(),
 })
 
 const chatsCreateFromTemplateInputSchema = z.object({
@@ -414,6 +491,29 @@ const chatsCreateFromVercelProjectInputSchema = z.object({
     .record(z.string(), z.string())
     .describe('Arbitrary key-value data to attach to the chat.')
     .optional(),
+  credentialAccess: z
+    .object({
+      sharedNpm: z
+        .boolean()
+        .describe(
+          "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+        )
+        .optional(),
+      vercel: z
+        .boolean()
+        .describe(
+          "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+        )
+        .optional(),
+      github: z
+        .boolean()
+        .describe(
+          'GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.',
+        )
+        .optional(),
+    })
+    .describe("Brokered credentials the imported chat's sandbox may use.")
+    .optional(),
 })
 
 const chatsCreateFromVercelProjectWithMessageAsyncInputSchema = z.object({
@@ -433,6 +533,29 @@ const chatsCreateFromVercelProjectWithMessageAsyncInputSchema = z.object({
     .record(z.string(), z.string())
     .describe('Arbitrary key-value data to attach to the chat.')
     .optional(),
+  credentialAccess: z
+    .object({
+      sharedNpm: z
+        .boolean()
+        .describe(
+          "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+        )
+        .optional(),
+      vercel: z
+        .boolean()
+        .describe(
+          "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+        )
+        .optional(),
+      github: z
+        .boolean()
+        .describe(
+          'GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.',
+        )
+        .optional(),
+    })
+    .describe("Brokered credentials the imported chat's sandbox may use.")
+    .optional(),
   message: z.string().describe('The prompt or instruction to send to the model.'),
   modelConfiguration: z
     .object({
@@ -446,6 +569,29 @@ const chatsCreateFromVercelProjectWithMessageAsyncInputSchema = z.object({
         .describe('Enables image generations to generate up to 5 images per version.'),
     })
     .describe('Overrides for the model behavior.')
+    .optional(),
+  interaction: z
+    .object({
+      planMode: z
+        .boolean()
+        .describe(
+          'Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.',
+        )
+        .optional(),
+      questions: z
+        .boolean()
+        .describe('Let the agent pause to ask you clarifying questions. Defaults to `true`.')
+        .optional(),
+      integrations: z
+        .boolean()
+        .describe(
+          'Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.',
+        )
+        .optional(),
+    })
+    .describe(
+      'Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.',
+    )
     .optional(),
 })
 
@@ -501,7 +647,9 @@ const chatsCreateStreamInputSchema = z.object({
     .optional(),
   mcpServerIds: z
     .array(z.string())
-    .describe('MCP server IDs to enable. When omitted, uses default enabled servers.')
+    .describe(
+      'Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.',
+    )
     .optional(),
   skills: z
     .array(
@@ -527,6 +675,29 @@ const chatsCreateStreamInputSchema = z.object({
       'Skills to force-attach to the chat. Supports skills.sh (`remote`), user/team memory (`memory`), and project (`project`) skills. Maximum 3.',
     )
     .optional(),
+  interaction: z
+    .object({
+      planMode: z
+        .boolean()
+        .describe(
+          'Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.',
+        )
+        .optional(),
+      questions: z
+        .boolean()
+        .describe('Let the agent pause to ask you clarifying questions. Defaults to `true`.')
+        .optional(),
+      integrations: z
+        .boolean()
+        .describe(
+          'Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.',
+        )
+        .optional(),
+    })
+    .describe(
+      'Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.',
+    )
+    .optional(),
   privacy: z
     .enum(['public', 'private', 'team', 'team-edit', 'unlisted'])
     .describe('Visibility setting for the new chat.')
@@ -541,7 +712,7 @@ const chatsCreateStreamInputSchema = z.object({
       sharedNpm: z
         .boolean()
         .describe(
-          "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+          "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
         )
         .optional(),
       vercel: z
@@ -553,11 +724,13 @@ const chatsCreateStreamInputSchema = z.object({
       github: z
         .boolean()
         .describe(
-          "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+          'Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.',
         )
         .optional(),
     })
-    .describe("Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.")
+    .describe(
+      "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
+    )
     .optional(),
 })
 
@@ -860,6 +1033,8 @@ const messagesResolveInputSchema = z.object({
               'Slack',
               'Nitrosend',
               'Datadog',
+              'Amplitude',
+              'Auth0',
             ]),
           )
           .describe(
@@ -910,6 +1085,10 @@ const messagesResolveInputSchema = z.object({
           .array(
             z.object({
               type: z.enum(['ALLOW_DYNAMIC_TOOL_STRICT']),
+              toolCallId: z
+                .string()
+                .describe('The pending tool call ID. Pass it back unchanged when provided.')
+                .optional(),
               toolName: z.string().describe('The name of the tool being permitted.'),
               input: z
                 .unknown()
@@ -1007,6 +1186,8 @@ const messagesResolveAsyncInputSchema = z.object({
               'Slack',
               'Nitrosend',
               'Datadog',
+              'Amplitude',
+              'Auth0',
             ]),
           )
           .describe(
@@ -1057,6 +1238,10 @@ const messagesResolveAsyncInputSchema = z.object({
           .array(
             z.object({
               type: z.enum(['ALLOW_DYNAMIC_TOOL_STRICT']),
+              toolCallId: z
+                .string()
+                .describe('The pending tool call ID. Pass it back unchanged when provided.')
+                .optional(),
               toolName: z.string().describe('The name of the tool being permitted.'),
               input: z
                 .unknown()
@@ -1154,6 +1339,8 @@ const messagesResolveStreamInputSchema = z.object({
               'Slack',
               'Nitrosend',
               'Datadog',
+              'Amplitude',
+              'Auth0',
             ]),
           )
           .describe(
@@ -1204,6 +1391,10 @@ const messagesResolveStreamInputSchema = z.object({
           .array(
             z.object({
               type: z.enum(['ALLOW_DYNAMIC_TOOL_STRICT']),
+              toolCallId: z
+                .string()
+                .describe('The pending tool call ID. Pass it back unchanged when provided.')
+                .optional(),
               toolName: z.string().describe('The name of the tool being permitted.'),
               input: z
                 .unknown()
@@ -1409,7 +1600,9 @@ const messagesSendInputSchema = z.object({
     .optional(),
   mcpServerIds: z
     .array(z.string())
-    .describe('MCP server IDs to enable. When omitted, uses default enabled servers.')
+    .describe(
+      'Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.',
+    )
     .optional(),
   attachments: z
     .array(
@@ -1449,6 +1642,29 @@ const messagesSendInputSchema = z.object({
     )
     .describe(
       'Skills to force-attach to the message. Supports skills.sh (`remote`), user/team memory (`memory`), and project (`project`) skills. Maximum 3.',
+    )
+    .optional(),
+  interaction: z
+    .object({
+      planMode: z
+        .boolean()
+        .describe(
+          'Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.',
+        )
+        .optional(),
+      questions: z
+        .boolean()
+        .describe('Let the agent pause to ask you clarifying questions. Defaults to `true`.')
+        .optional(),
+      integrations: z
+        .boolean()
+        .describe(
+          'Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.',
+        )
+        .optional(),
+    })
+    .describe(
+      'Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.',
     )
     .optional(),
 })
@@ -1597,7 +1813,9 @@ const messagesSendAsyncInputSchema = z.object({
     .optional(),
   mcpServerIds: z
     .array(z.string())
-    .describe('MCP server IDs to enable. When omitted, uses default enabled servers.')
+    .describe(
+      'Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.',
+    )
     .optional(),
   attachments: z
     .array(
@@ -1637,6 +1855,29 @@ const messagesSendAsyncInputSchema = z.object({
     )
     .describe(
       'Skills to force-attach to the message. Supports skills.sh (`remote`), user/team memory (`memory`), and project (`project`) skills. Maximum 3.',
+    )
+    .optional(),
+  interaction: z
+    .object({
+      planMode: z
+        .boolean()
+        .describe(
+          'Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.',
+        )
+        .optional(),
+      questions: z
+        .boolean()
+        .describe('Let the agent pause to ask you clarifying questions. Defaults to `true`.')
+        .optional(),
+      integrations: z
+        .boolean()
+        .describe(
+          'Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.',
+        )
+        .optional(),
+    })
+    .describe(
+      'Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.',
     )
     .optional(),
 })
@@ -1785,7 +2026,9 @@ const messagesSendStreamInputSchema = z.object({
     .optional(),
   mcpServerIds: z
     .array(z.string())
-    .describe('MCP server IDs to enable. When omitted, uses default enabled servers.')
+    .describe(
+      'Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.',
+    )
     .optional(),
   attachments: z
     .array(
@@ -1825,6 +2068,29 @@ const messagesSendStreamInputSchema = z.object({
     )
     .describe(
       'Skills to force-attach to the message. Supports skills.sh (`remote`), user/team memory (`memory`), and project (`project`) skills. Maximum 3.',
+    )
+    .optional(),
+  interaction: z
+    .object({
+      planMode: z
+        .boolean()
+        .describe(
+          'Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.',
+        )
+        .optional(),
+      questions: z
+        .boolean()
+        .describe('Let the agent pause to ask you clarifying questions. Defaults to `true`.')
+        .optional(),
+      integrations: z
+        .boolean()
+        .describe(
+          'Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.',
+        )
+        .optional(),
+    })
+    .describe(
+      'Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment.',
     )
     .optional(),
 })
@@ -1981,6 +2247,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           attachments: input.attachments,
           mcpServerIds: input.mcpServerIds,
           skills: input.skills,
+          interaction: input.interaction,
           privacy: input.privacy,
           title: input.title,
           metadata: input.metadata,
@@ -1991,7 +2258,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
     }),
     chatsCreateAsync: tool({
       description:
-        'Create Chat (Async): Creates a new chat with a user message and processes it in the background. Returns immediately with the chat ID and message ID. Poll for the assistant message by ID until `finishReason` is non-null.',
+        'Create Chat (Async): Creates a new chat with a user message and processes it in the background. Returns the chat ID and message ID after accepting the message, without waiting for the agent to finish. Poll for the assistant message by ID until `finishReason` is non-null.',
       inputSchema: chatsCreateAsyncInputSchema,
       execute: async (input) => {
         const parameters = {
@@ -2001,6 +2268,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           attachments: input.attachments,
           mcpServerIds: input.mcpServerIds,
           skills: input.skills,
+          interaction: input.interaction,
           privacy: input.privacy,
           title: input.title,
           metadata: input.metadata,
@@ -2025,7 +2293,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
     }),
     chatsCreateFromRepo: tool({
       description:
-        'Create Chat From Repository: Creates a new chat from a GitHub repository. If the repository is already linked to a Vercel project in the current scope, the chat uses that project. Otherwise, a new Vercel project linked to the repository is created. To start from a specific project, create the chat from that Vercel project instead.',
+        'Create Chat From Repository: Creates a new chat from a GitHub repository. If the repository is already linked to a Vercel project in the current scope, the chat uses that project. Otherwise, a new Vercel project linked to the repository is created. To start from a specific project, create the chat from that Vercel project instead. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.',
       inputSchema: chatsCreateFromRepoInputSchema,
       execute: async (input) => {
         const parameters = {
@@ -2033,6 +2301,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           privacy: input.privacy,
           title: input.title,
           metadata: input.metadata,
+          credentialAccess: input.credentialAccess,
         }
         return toToolResult(await client.chats.createFromRepo(parameters))
       },
@@ -2053,7 +2322,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
     }),
     chatsCreateFromVercelProject: tool({
       description:
-        'Create Chat From Vercel Project: Creates a new chat from an existing Vercel project.',
+        'Create Chat From Vercel Project: Creates a new chat from an existing Vercel project. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.',
       inputSchema: chatsCreateFromVercelProjectInputSchema,
       execute: async (input) => {
         const parameters = {
@@ -2062,13 +2331,14 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           privacy: input.privacy,
           title: input.title,
           metadata: input.metadata,
+          credentialAccess: input.credentialAccess,
         }
         return toToolResult(await client.chats.createFromVercelProject(parameters))
       },
     }),
     chatsCreateFromVercelProjectWithMessageAsync: tool({
       description:
-        'Create Chat From Vercel Project With Message (Async): Creates a new chat from an existing Vercel project and processes a first message in the background. Returns immediately with the chat ID and message ID. Poll for the assistant message by ID until `finishReason` is non-null. If the chat is created but the message cannot be sent, the error names the chat; retry with `messages.sendAsync` instead of creating another chat.',
+        'Create Chat From Vercel Project With Message (Async): Creates a new chat from an existing Vercel project and processes a first message in the background. Returns the chat ID and message ID after accepting the message, without waiting for the agent to finish. Poll for the assistant message by ID until `finishReason` is non-null. If the chat is created but the message cannot be sent, the error names the chat; retry with `messages.sendAsync` instead of creating another chat. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.',
       inputSchema: chatsCreateFromVercelProjectWithMessageAsyncInputSchema,
       execute: async (input) => {
         const parameters = {
@@ -2077,8 +2347,10 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           privacy: input.privacy,
           title: input.title,
           metadata: input.metadata,
+          credentialAccess: input.credentialAccess,
           message: input.message,
           modelConfiguration: input.modelConfiguration,
+          interaction: input.interaction,
         }
         return toToolResult(await client.chats.createFromVercelProjectWithMessageAsync(parameters))
       },
@@ -2108,6 +2380,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           attachments: input.attachments,
           mcpServerIds: input.mcpServerIds,
           skills: input.skills,
+          interaction: input.interaction,
           privacy: input.privacy,
           title: input.title,
           metadata: input.metadata,
@@ -2163,7 +2436,8 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
       },
     }),
     chatsDownloadFiles: tool({
-      description: 'Download Chat Files: Downloads the source files for a chat as a ZIP archive.',
+      description:
+        "Download Chat Files: Downloads the source files for a chat as a ZIP archive. After sending a message, wait until the assistant message's `filesStatus` is `ready`; until then the files may still reflect the previous version. A chat with no files returns an empty archive.",
       inputSchema: chatsDownloadFilesInputSchema,
       execute: async (input) => {
         const parameters = {
@@ -2208,7 +2482,8 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
       },
     }),
     chatsGetFiles: tool({
-      description: 'Get Chat Files: Returns the source files for a chat.',
+      description:
+        "Get Chat Files: Returns the source files for a chat. After sending a message, wait until the assistant message's `filesStatus` is `ready`; until then the files may still reflect the previous version. A chat with no files returns an empty list.",
       inputSchema: chatsGetFilesInputSchema,
       execute: async (input) => {
         const parameters = {
@@ -2404,7 +2679,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
     }),
     messagesResolveAsync: tool({
       description:
-        'Resolve Task (Async): Resolves a pending task and processes it in the background. Returns immediately with the assistant message ID. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.',
+        'Resolve Task (Async): Resolves a pending task and processes it in the background. Returns the assistant message ID once the request is accepted, after validation and any required MCP approval checks. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.',
       inputSchema: messagesResolveAsyncInputSchema,
       execute: async (input) => {
         const parameters = {
@@ -2443,13 +2718,14 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           mcpServerIds: input.mcpServerIds,
           attachments: input.attachments,
           skills: input.skills,
+          interaction: input.interaction,
         }
         return toToolResult(await client.messages.send(parameters))
       },
     }),
     messagesSendAsync: tool({
       description:
-        'Send Message (Async): Sends a new message to an existing chat and processes it in the background. Include designMode to apply element-scoped design edits; message may be omitted when edits are provided. Returns immediately with the assistant message ID. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.',
+        'Send Message (Async): Sends a new message to an existing chat and processes it in the background. Include designMode to apply element-scoped design edits; message may be omitted when edits are provided. Returns the assistant message ID after accepting the message, without waiting for the agent to finish. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.',
       inputSchema: messagesSendAsyncInputSchema,
       execute: async (input) => {
         const parameters = {
@@ -2461,6 +2737,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           mcpServerIds: input.mcpServerIds,
           attachments: input.attachments,
           skills: input.skills,
+          interaction: input.interaction,
         }
         return toToolResult(await client.messages.sendAsync(parameters))
       },
@@ -2479,6 +2756,7 @@ export function v0Tools(config: V0ToolsConfig = {}): V0ToolsFlat {
           mcpServerIds: input.mcpServerIds,
           attachments: input.attachments,
           skills: input.skills,
+          interaction: input.interaction,
         }
         const result = await client.messages.sendStream(parameters)
         yield* result.stream

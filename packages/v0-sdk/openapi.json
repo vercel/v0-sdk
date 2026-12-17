@@ -907,6 +907,10 @@
                             ],
                             "description": "Permission grant type."
                           },
+                          "toolCallId": {
+                            "description": "The pending tool call ID. Pass it back unchanged when resolving.",
+                            "type": "string"
+                          },
                           "toolName": {
                             "type": "string",
                             "description": "The tool this permission authorizes."
@@ -1765,7 +1769,7 @@
                 "type": "null"
               }
             ],
-            "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages."
+            "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages."
           },
           "restorable": {
             "type": "boolean",
@@ -2270,6 +2274,10 @@
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ],
                                   "description": "Permission grant type."
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when resolving.",
+                                  "type": "string"
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -3129,7 +3137,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages."
+                  "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages."
                 },
                 "restorable": {
                   "type": "boolean",
@@ -3666,6 +3674,10 @@
                                   "ALLOW_DYNAMIC_TOOL_STRICT"
                                 ],
                                 "description": "Permission grant type."
+                              },
+                              "toolCallId": {
+                                "description": "The pending tool call ID. Pass it back unchanged when resolving.",
+                                "type": "string"
                               },
                               "toolName": {
                                 "type": "string",
@@ -4525,7 +4537,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages."
+                "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages."
               },
               "restorable": {
                 "type": "boolean",
@@ -6166,6 +6178,10 @@
                       "type": "number",
                       "description": "Total recorded cost, including costs without an available breakdown."
                     },
+                    "vercelTokenRate": {
+                      "type": "number",
+                      "description": "Vercel token rate fee in credits, or 0 when not charged."
+                    },
                     "charged": {
                       "type": "number",
                       "description": "Credits charged after a full waiver."
@@ -6177,6 +6193,7 @@
                     "cacheRead",
                     "cacheWrite",
                     "total",
+                    "vercelTokenRate",
                     "charged"
                   ],
                   "additionalProperties": false
@@ -6418,7 +6435,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -6506,6 +6523,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -6535,11 +6571,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -6547,7 +6583,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -6652,7 +6688,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -6740,6 +6776,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -6769,11 +6824,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -6781,7 +6836,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -6886,7 +6941,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -6974,6 +7029,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -7003,11 +7077,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -7015,7 +7089,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -7063,6 +7137,16 @@
           },
           "404": {
             "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
             "content": {
               "application/json": {
                 "schema": {
@@ -7591,6 +7675,16 @@
               }
             }
           },
+          "409": {
+            "description": "Response for status 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Response for status 422",
             "content": {
@@ -7803,6 +7897,16 @@
               }
             }
           },
+          "409": {
+            "description": "Response for status 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Response for status 422",
             "content": {
@@ -7832,7 +7936,7 @@
           "Chats"
         ],
         "summary": "Create Chat From Repository",
-        "description": "Creates a new chat from a GitHub repository. If the repository is already linked to a Vercel project in the current scope, the chat uses that project. Otherwise, a new Vercel project linked to the repository is created. To start from a specific project, create the chat from that Vercel project instead.",
+        "description": "Creates a new chat from a GitHub repository. If the repository is already linked to a Vercel project in the current scope, the chat uses that project. Otherwise, a new Vercel project linked to the repository is created. To start from a specific project, create the chat from that Vercel project instead. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.",
         "operationId": "chats.createFromRepo",
         "requestBody": {
           "required": true,
@@ -7889,6 +7993,25 @@
                       "type": "string",
                       "maxLength": 500
                     }
+                  },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -7949,6 +8072,25 @@
                       "type": "string",
                       "maxLength": 500
                     }
+                  },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -8009,6 +8151,25 @@
                       "type": "string",
                       "maxLength": 500
                     }
+                  },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -8026,6 +8187,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChatWithUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -8052,6 +8223,16 @@
           },
           "404": {
             "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
             "content": {
               "application/json": {
                 "schema": {
@@ -8272,6 +8453,16 @@
               }
             }
           },
+          "409": {
+            "description": "Response for status 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Response for status 422",
             "content": {
@@ -8301,7 +8492,7 @@
           "Chats"
         ],
         "summary": "Create Chat From Vercel Project",
-        "description": "Creates a new chat from an existing Vercel project.",
+        "description": "Creates a new chat from an existing Vercel project. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.",
         "operationId": "chats.createFromVercelProject",
         "requestBody": {
           "required": true,
@@ -8351,6 +8542,25 @@
                       "type": "string",
                       "maxLength": 500
                     }
+                  },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -8404,6 +8614,25 @@
                       "type": "string",
                       "maxLength": 500
                     }
+                  },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -8457,6 +8686,25 @@
                       "type": "string",
                       "maxLength": 500
                     }
+                  },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -8474,6 +8722,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChatWithUsage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -8537,7 +8795,7 @@
           "Chats"
         ],
         "summary": "Create Chat From Vercel Project With Message (Async)",
-        "description": "Creates a new chat from an existing Vercel project and processes a first message in the background. Returns immediately with the chat ID and message ID. Poll for the assistant message by ID until `finishReason` is non-null. If the chat is created but the message cannot be sent, the error names the chat; retry with `messages.sendAsync` instead of creating another chat.",
+        "description": "Creates a new chat from an existing Vercel project and processes a first message in the background. Returns the chat ID and message ID after accepting the message, without waiting for the agent to finish. Poll for the assistant message by ID until `finishReason` is non-null. If the chat is created but the message cannot be sent, the error names the chat; retry with `messages.sendAsync` instead of creating another chat. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.",
         "operationId": "chats.createFromVercelProjectWithMessageAsync",
         "requestBody": {
           "required": true,
@@ -8588,6 +8846,25 @@
                       "maxLength": 500
                     }
                   },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
                   "message": {
                     "type": "string",
                     "minLength": 1,
@@ -8629,6 +8906,25 @@
                       "imageGenerations"
                     ],
                     "additionalProperties": false
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "required": [
@@ -8684,6 +8980,25 @@
                       "maxLength": 500
                     }
                   },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
                   "message": {
                     "type": "string",
                     "minLength": 1,
@@ -8725,6 +9040,25 @@
                       "imageGenerations"
                     ],
                     "additionalProperties": false
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "required": [
@@ -8780,6 +9114,25 @@
                       "maxLength": 500
                     }
                   },
+                  "credentialAccess": {
+                    "description": "Brokered credentials the imported chat's sandbox may use.",
+                    "type": "object",
+                    "properties": {
+                      "sharedNpm": {
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
+                        "type": "boolean"
+                      },
+                      "vercel": {
+                        "description": "Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.",
+                        "type": "boolean"
+                      },
+                      "github": {
+                        "description": "GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
                   "message": {
                     "type": "string",
                     "minLength": 1,
@@ -8821,6 +9174,25 @@
                       "imageGenerations"
                     ],
                     "additionalProperties": false
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "required": [
@@ -8839,6 +9211,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AsyncChat"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Response for status 400",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -8865,6 +9247,16 @@
           },
           "404": {
             "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
             "content": {
               "application/json": {
                 "schema": {
@@ -8999,7 +9391,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -9087,6 +9479,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -9116,11 +9527,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -9128,7 +9539,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -9233,7 +9644,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -9321,6 +9732,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -9350,11 +9780,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -9362,7 +9792,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -9467,7 +9897,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -9555,6 +9985,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -9584,11 +10033,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -9596,7 +10045,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -9691,7 +10140,7 @@
           "Chats"
         ],
         "summary": "Create Chat (Async)",
-        "description": "Creates a new chat with a user message and processes it in the background. Returns immediately with the chat ID and message ID. Poll for the assistant message by ID until `finishReason` is non-null.",
+        "description": "Creates a new chat with a user message and processes it in the background. Returns the chat ID and message ID after accepting the message, without waiting for the agent to finish. Poll for the assistant message by ID until `finishReason` is non-null.",
         "operationId": "chats.createAsync",
         "requestBody": {
           "required": true,
@@ -9788,7 +10237,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -9876,6 +10325,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -9905,11 +10373,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -9917,7 +10385,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -10022,7 +10490,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -10110,6 +10578,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -10139,11 +10626,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -10151,7 +10638,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -10256,7 +10743,7 @@
                     }
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -10344,6 +10831,25 @@
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
                   },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
+                  },
                   "privacy": {
                     "description": "Visibility setting for the new chat.",
                     "type": "string",
@@ -10373,11 +10879,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use. Not supported for Vercel OIDC principals.",
+                    "description": "Brokered credentials the chat's sandbox may use. Vercel OIDC principals can request only GitHub access where enabled.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -10385,7 +10891,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -10433,6 +10939,16 @@
           },
           "404": {
             "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
             "content": {
               "application/json": {
                 "schema": {
@@ -10916,7 +11432,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -11043,6 +11559,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -11374,7 +11909,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -11501,6 +12036,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -11832,7 +12386,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -11959,6 +12513,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -11999,6 +12572,16 @@
           },
           "404": {
             "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
             "content": {
               "application/json": {
                 "schema": {
@@ -12473,7 +13056,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -12600,6 +13183,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -12931,7 +13533,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -13058,6 +13660,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -13389,7 +14010,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -13516,6 +14137,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -13603,7 +14243,7 @@
           "Messages"
         ],
         "summary": "Send Message (Async)",
-        "description": "Sends a new message to an existing chat and processes it in the background. Include designMode to apply element-scoped design edits; message may be omitted when edits are provided. Returns immediately with the assistant message ID. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.",
+        "description": "Sends a new message to an existing chat and processes it in the background. Include designMode to apply element-scoped design edits; message may be omitted when edits are provided. Returns the assistant message ID after accepting the message, without waiting for the agent to finish. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.",
         "operationId": "messages.sendAsync",
         "parameters": [
           {
@@ -13946,7 +14586,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -14073,6 +14713,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -14404,7 +15063,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -14531,6 +15190,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -14862,7 +15540,7 @@
                     "additionalProperties": false
                   },
                   "mcpServerIds": {
-                    "description": "MCP server IDs to enable. When omitted, uses default enabled servers.",
+                    "description": "Custom MCP server IDs to select for this request. Pass an empty array to skip all custom MCP servers. If omitted, enabled custom servers without a saved permission are withheld. Pass IDs explicitly or save a permission in v0 web (Plugins → MCP, where available). A saved Disable takes precedence. If saved permissions cannot be read, custom MCP servers are withheld even when selected.",
                     "type": "array",
                     "items": {
                       "type": "string"
@@ -14989,6 +15667,25 @@
                       ],
                       "description": "A skill to force-attach to the chat. Skills provide domain-specific knowledge to the AI. Use `remote` for skills.sh skills, `memory` for user/team memory skills (including design-system skills), and `project` for skills defined in the chat repo."
                     }
+                  },
+                  "interaction": {
+                    "type": "object",
+                    "properties": {
+                      "planMode": {
+                        "description": "Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "questions": {
+                        "description": "Let the agent pause to ask you clarifying questions. Defaults to `true`.",
+                        "type": "boolean"
+                      },
+                      "integrations": {
+                        "description": "Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.",
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false,
+                    "description": "Ways the agent may pause this turn to wait on you. Set a feature to `false` to turn it off for this message, so the agent proceeds on its own judgment."
                   }
                 },
                 "additionalProperties": false
@@ -15029,6 +15726,16 @@
           },
           "404": {
             "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
             "content": {
               "application/json": {
                 "schema": {
@@ -15141,7 +15848,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -15278,6 +15987,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -15485,7 +16199,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -15622,6 +16338,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -15829,7 +16550,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -15966,6 +16689,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -16187,6 +16915,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -16272,7 +17010,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -16409,6 +17149,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -16616,7 +17361,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -16753,6 +17500,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -16960,7 +17712,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -17097,6 +17851,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -17318,6 +18077,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Response for status 503",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       }
@@ -17328,7 +18097,7 @@
           "Messages"
         ],
         "summary": "Resolve Task (Async)",
-        "description": "Resolves a pending task and processes it in the background. Returns immediately with the assistant message ID. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.",
+        "description": "Resolves a pending task and processes it in the background. Returns the assistant message ID once the request is accepted, after validation and any required MCP approval checks. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.",
         "operationId": "messages.resolveAsync",
         "parameters": [
           {
@@ -17403,7 +18172,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -17540,6 +18311,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -17747,7 +18523,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -17884,6 +18662,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -18091,7 +18874,9 @@
                                 "Mobbin",
                                 "Slack",
                                 "Nitrosend",
-                                "Datadog"
+                                "Datadog",
+                                "Amplitude",
+                                "Auth0"
                               ]
                             }
                           },
@@ -18228,6 +19013,11 @@
                                   "enum": [
                                     "ALLOW_DYNAMIC_TOOL_STRICT"
                                   ]
+                                },
+                                "toolCallId": {
+                                  "description": "The pending tool call ID. Pass it back unchanged when provided.",
+                                  "type": "string",
+                                  "minLength": 1
                                 },
                                 "toolName": {
                                   "type": "string",
@@ -18442,6 +19232,16 @@
           },
           "500": {
             "description": "Response for status 500",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Response for status 503",
             "content": {
               "application/json": {
                 "schema": {
@@ -19912,6 +20712,16 @@
               }
             }
           },
+          "409": {
+            "description": "Response for status 409",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Response for status 422",
             "content": {
@@ -19941,7 +20751,7 @@
           "Chats"
         ],
         "summary": "Get Chat Files",
-        "description": "Returns the source files for a chat.",
+        "description": "Returns the source files for a chat. After sending a message, wait until the assistant message's `filesStatus` is `ready`; until then the files may still reflect the previous version. A chat with no files returns an empty list.",
         "operationId": "chats.getFiles",
         "parameters": [
           {
@@ -20561,6 +21371,10 @@
                                               "ALLOW_DYNAMIC_TOOL_STRICT"
                                             ],
                                             "description": "Permission grant type."
+                                          },
+                                          "toolCallId": {
+                                            "description": "The pending tool call ID. Pass it back unchanged when resolving.",
+                                            "type": "string"
                                           },
                                           "toolName": {
                                             "type": "string",
@@ -21420,7 +22234,7 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages."
+                            "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages."
                           },
                           "restorable": {
                             "type": "boolean",
@@ -21700,7 +22514,7 @@
           "Chats"
         ],
         "summary": "Download Chat Files",
-        "description": "Downloads the source files for a chat as a ZIP archive.",
+        "description": "Downloads the source files for a chat as a ZIP archive. After sending a message, wait until the assistant message's `filesStatus` is `ready`; until then the files may still reflect the previous version. A chat with no files returns an empty archive.",
         "operationId": "chats.downloadFiles",
         "parameters": [
           {
@@ -22437,6 +23251,10 @@
                                             ],
                                             "description": "Permission grant type."
                                           },
+                                          "toolCallId": {
+                                            "description": "The pending tool call ID. Pass it back unchanged when resolving.",
+                                            "type": "string"
+                                          },
                                           "toolName": {
                                             "type": "string",
                                             "description": "The tool this permission authorizes."
@@ -23295,7 +24113,7 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed, in which case the files are those of the previous version. Null on user messages."
+                            "description": "Whether `GET /chats/{chatId}/files` reflects this assistant message. `pending` while the agent is generating or its changes are still being saved, which can continue for a few seconds after `finishReason` is set; `ready` once they are saved; `failed` if saving them failed or the reply was interrupted without evidence that its changes were saved. Available files may still reflect the previous version. Null on user messages."
                           },
                           "restorable": {
                             "type": "boolean",
@@ -23717,6 +24535,16 @@
           },
           "404": {
             "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
             "content": {
               "application/json": {
                 "schema": {
@@ -24665,11 +25493,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use.",
+                    "description": "Brokered credentials the chat's sandbox may use.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -24677,7 +25505,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -24800,11 +25628,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use.",
+                    "description": "Brokered credentials the chat's sandbox may use.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -24812,7 +25640,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -24935,11 +25763,11 @@
                     }
                   },
                   "credentialAccess": {
-                    "description": "Credentials the chat's sandbox may use.",
+                    "description": "Brokered credentials the chat's sandbox may use.",
                     "type": "object",
                     "properties": {
                       "sharedNpm": {
-                        "description": "Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.",
+                        "description": "Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.",
                         "type": "boolean"
                       },
                       "vercel": {
@@ -24947,7 +25775,7 @@
                         "type": "boolean"
                       },
                       "github": {
-                        "description": "Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.",
+                        "description": "Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.",
                         "type": "boolean"
                       }
                     },
@@ -25008,6 +25836,16 @@
           },
           "404": {
             "description": "Response for status 404",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Response for status 409",
             "content": {
               "application/json": {
                 "schema": {
