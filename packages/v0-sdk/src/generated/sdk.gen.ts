@@ -148,6 +148,20 @@ export class Chats extends HeyApiClient {
              */
             skillName: string;
         }>;
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
         privacy?: 'public' | 'private' | 'team' | 'team-edit' | 'unlisted';
         title?: string;
         metadata?: {
@@ -155,7 +169,7 @@ export class Chats extends HeyApiClient {
         };
         credentialAccess?: {
             /**
-             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
              */
             sharedNpm?: boolean;
             /**
@@ -163,7 +177,7 @@ export class Chats extends HeyApiClient {
              */
             vercel?: boolean;
             /**
-             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             * Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.
              */
             github?: boolean;
         };
@@ -175,6 +189,7 @@ export class Chats extends HeyApiClient {
                     { in: 'body', key: 'attachments' },
                     { in: 'body', key: 'mcpServerIds' },
                     { in: 'body', key: 'skills' },
+                    { in: 'body', key: 'interaction' },
                     { in: 'body', key: 'privacy' },
                     { in: 'body', key: 'title' },
                     { in: 'body', key: 'metadata' },
@@ -276,7 +291,7 @@ export class Chats extends HeyApiClient {
     /**
      * Create Chat From Repository
      *
-     * Creates a new chat from a GitHub repository. If the repository is already linked to a Vercel project in the current scope, the chat uses that project. Otherwise, a new Vercel project linked to the repository is created. To start from a specific project, create the chat from that Vercel project instead.
+     * Creates a new chat from a GitHub repository. If the repository is already linked to a Vercel project in the current scope, the chat uses that project. Otherwise, a new Vercel project linked to the repository is created. To start from a specific project, create the chat from that Vercel project instead. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.
      */
     public createFromRepo<ThrowOnError extends boolean = false>(parameters: {
         repo: {
@@ -294,12 +309,27 @@ export class Chats extends HeyApiClient {
         metadata?: {
             [key: string]: string;
         };
+        credentialAccess?: {
+            /**
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
+             */
+            sharedNpm?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.
+             */
+            vercel?: boolean;
+            /**
+             * GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.
+             */
+            github?: boolean;
+        };
     }, options?: Options<never, ThrowOnError>) {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'body', key: 'repo' },
                     { in: 'body', key: 'privacy' },
                     { in: 'body', key: 'title' },
-                    { in: 'body', key: 'metadata' }
+                    { in: 'body', key: 'metadata' },
+                    { in: 'body', key: 'credentialAccess' }
                 ] }]);
         return (options?.client ?? this.client).post<ChatsCreateFromRepoResponses, ChatsCreateFromRepoErrors, ThrowOnError>({
             responseTransformer: chatsCreateFromRepoResponseTransformer,
@@ -351,7 +381,7 @@ export class Chats extends HeyApiClient {
     /**
      * Create Chat From Vercel Project
      *
-     * Creates a new chat from an existing Vercel project.
+     * Creates a new chat from an existing Vercel project. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.
      */
     public createFromVercelProject<ThrowOnError extends boolean = false>(parameters: {
         vercelProjectId: string;
@@ -361,13 +391,28 @@ export class Chats extends HeyApiClient {
         metadata?: {
             [key: string]: string;
         };
+        credentialAccess?: {
+            /**
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
+             */
+            sharedNpm?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.
+             */
+            vercel?: boolean;
+            /**
+             * GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.
+             */
+            github?: boolean;
+        };
     }, options?: Options<never, ThrowOnError>) {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'body', key: 'vercelProjectId' },
                     { in: 'body', key: 'baseBranch' },
                     { in: 'body', key: 'privacy' },
                     { in: 'body', key: 'title' },
-                    { in: 'body', key: 'metadata' }
+                    { in: 'body', key: 'metadata' },
+                    { in: 'body', key: 'credentialAccess' }
                 ] }]);
         return (options?.client ?? this.client).post<ChatsCreateFromVercelProjectResponses, ChatsCreateFromVercelProjectErrors, ThrowOnError>({
             responseTransformer: chatsCreateFromVercelProjectResponseTransformer,
@@ -386,7 +431,7 @@ export class Chats extends HeyApiClient {
     /**
      * Create Chat From Vercel Project With Message (Async)
      *
-     * Creates a new chat from an existing Vercel project and processes a first message in the background. Returns immediately with the chat ID and message ID. Poll for the assistant message by ID until `finishReason` is non-null. If the chat is created but the message cannot be sent, the error names the chat; retry with `messages.sendAsync` instead of creating another chat.
+     * Creates a new chat from an existing Vercel project and processes a first message in the background. Returns the chat ID and message ID after accepting the message, without waiting for the agent to finish. Poll for the assistant message by ID until `finishReason` is non-null. If the chat is created but the message cannot be sent, the error names the chat; retry with `messages.sendAsync` instead of creating another chat. Vercel OIDC principals are not supported. Platform API clients can opt into shared npm and user-level Vercel sandbox credentials with credentialAccess at creation. Omitted grants are off. GitHub grants are unavailable on imports: credentialAccess.github set to true returns HTTP 400. For GitHub access, use a prompt chat or the existing Git connection flow.
      */
     public createFromVercelProjectWithMessageAsync<ThrowOnError extends boolean = false>(parameters: {
         vercelProjectId: string;
@@ -395,6 +440,20 @@ export class Chats extends HeyApiClient {
         title?: string;
         metadata?: {
             [key: string]: string;
+        };
+        credentialAccess?: {
+            /**
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
+             */
+            sharedNpm?: boolean;
+            /**
+             * Let the chat's sandbox use the requesting user's Vercel credentials instead of a project-only token. Defaults to `false`.
+             */
+            vercel?: boolean;
+            /**
+             * GitHub grants are unavailable for repository and Vercel project imports. Passing true returns HTTP 400. Omit this field or set it to false.
+             */
+            github?: boolean;
         };
         message: string;
         modelConfiguration?: {
@@ -407,6 +466,20 @@ export class Chats extends HeyApiClient {
              */
             imageGenerations: boolean;
         };
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
     }, options?: Options<never, ThrowOnError>) {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'body', key: 'vercelProjectId' },
@@ -414,8 +487,10 @@ export class Chats extends HeyApiClient {
                     { in: 'body', key: 'privacy' },
                     { in: 'body', key: 'title' },
                     { in: 'body', key: 'metadata' },
+                    { in: 'body', key: 'credentialAccess' },
                     { in: 'body', key: 'message' },
-                    { in: 'body', key: 'modelConfiguration' }
+                    { in: 'body', key: 'modelConfiguration' },
+                    { in: 'body', key: 'interaction' }
                 ] }]);
         return (options?.client ?? this.client).post<ChatsCreateFromVercelProjectWithMessageAsyncResponses, ChatsCreateFromVercelProjectWithMessageAsyncErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
@@ -496,6 +571,20 @@ export class Chats extends HeyApiClient {
              */
             skillName: string;
         }>;
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
         privacy?: 'public' | 'private' | 'team' | 'team-edit' | 'unlisted';
         title?: string;
         metadata?: {
@@ -503,7 +592,7 @@ export class Chats extends HeyApiClient {
         };
         credentialAccess?: {
             /**
-             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
              */
             sharedNpm?: boolean;
             /**
@@ -511,7 +600,7 @@ export class Chats extends HeyApiClient {
              */
             vercel?: boolean;
             /**
-             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             * Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.
              */
             github?: boolean;
         };
@@ -523,6 +612,7 @@ export class Chats extends HeyApiClient {
                     { in: 'body', key: 'attachments' },
                     { in: 'body', key: 'mcpServerIds' },
                     { in: 'body', key: 'skills' },
+                    { in: 'body', key: 'interaction' },
                     { in: 'body', key: 'privacy' },
                     { in: 'body', key: 'title' },
                     { in: 'body', key: 'metadata' },
@@ -544,7 +634,7 @@ export class Chats extends HeyApiClient {
     /**
      * Create Chat (Async)
      *
-     * Creates a new chat with a user message and processes it in the background. Returns immediately with the chat ID and message ID. Poll for the assistant message by ID until `finishReason` is non-null.
+     * Creates a new chat with a user message and processes it in the background. Returns the chat ID and message ID after accepting the message, without waiting for the agent to finish. Poll for the assistant message by ID until `finishReason` is non-null.
      */
     public createAsync<ThrowOnError extends boolean = false>(parameters: {
         message: string;
@@ -607,6 +697,20 @@ export class Chats extends HeyApiClient {
              */
             skillName: string;
         }>;
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
         privacy?: 'public' | 'private' | 'team' | 'team-edit' | 'unlisted';
         title?: string;
         metadata?: {
@@ -614,7 +718,7 @@ export class Chats extends HeyApiClient {
         };
         credentialAccess?: {
             /**
-             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
              */
             sharedNpm?: boolean;
             /**
@@ -622,7 +726,7 @@ export class Chats extends HeyApiClient {
              */
             vercel?: boolean;
             /**
-             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             * Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.
              */
             github?: boolean;
         };
@@ -634,6 +738,7 @@ export class Chats extends HeyApiClient {
                     { in: 'body', key: 'attachments' },
                     { in: 'body', key: 'mcpServerIds' },
                     { in: 'body', key: 'skills' },
+                    { in: 'body', key: 'interaction' },
                     { in: 'body', key: 'privacy' },
                     { in: 'body', key: 'title' },
                     { in: 'body', key: 'metadata' },
@@ -782,7 +887,7 @@ export class Chats extends HeyApiClient {
     /**
      * Get Chat Files
      *
-     * Returns the source files for a chat.
+     * Returns the source files for a chat. After sending a message, wait until the assistant message's `filesStatus` is `ready`; until then the files may still reflect the previous version. A chat with no files returns an empty list.
      */
     public getFiles<ThrowOnError extends boolean = false>(parameters: {
         chatId: string;
@@ -836,7 +941,7 @@ export class Chats extends HeyApiClient {
     /**
      * Download Chat Files
      *
-     * Downloads the source files for a chat as a ZIP archive.
+     * Downloads the source files for a chat as a ZIP archive. After sending a message, wait until the assistant message's `filesStatus` is `ready`; until then the files may still reflect the previous version. A chat with no files returns an empty archive.
      */
     public downloadFiles<ThrowOnError extends boolean = false>(parameters: {
         chatId: string;
@@ -1215,6 +1320,20 @@ export class Messages extends HeyApiClient {
              */
             skillName: string;
         }>;
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
     }, options?: Options<never, ThrowOnError>) {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'path', key: 'chatId' },
@@ -1224,7 +1343,8 @@ export class Messages extends HeyApiClient {
                     { in: 'body', key: 'modelConfiguration' },
                     { in: 'body', key: 'mcpServerIds' },
                     { in: 'body', key: 'attachments' },
-                    { in: 'body', key: 'skills' }
+                    { in: 'body', key: 'skills' },
+                    { in: 'body', key: 'interaction' }
                 ] }]);
         return (options?.client ?? this.client).post<MessagesSendResponses, MessagesSendErrors, ThrowOnError>({
             responseTransformer: messagesSendResponseTransformer,
@@ -1466,6 +1586,20 @@ export class Messages extends HeyApiClient {
              */
             skillName: string;
         }>;
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
     }, options?: Options<never, ThrowOnError>) {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'path', key: 'chatId' },
@@ -1475,7 +1609,8 @@ export class Messages extends HeyApiClient {
                     { in: 'body', key: 'modelConfiguration' },
                     { in: 'body', key: 'mcpServerIds' },
                     { in: 'body', key: 'attachments' },
-                    { in: 'body', key: 'skills' }
+                    { in: 'body', key: 'skills' },
+                    { in: 'body', key: 'interaction' }
                 ] }]);
         return (options?.client ?? this.client).sse.post<MessagesSendStreamResponses, MessagesSendStreamErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
@@ -1493,7 +1628,7 @@ export class Messages extends HeyApiClient {
     /**
      * Send Message (Async)
      *
-     * Sends a new message to an existing chat and processes it in the background. Include designMode to apply element-scoped design edits; message may be omitted when edits are provided. Returns immediately with the assistant message ID. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.
+     * Sends a new message to an existing chat and processes it in the background. Include designMode to apply element-scoped design edits; message may be omitted when edits are provided. Returns the assistant message ID after accepting the message, without waiting for the agent to finish. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.
      */
     public sendAsync<ThrowOnError extends boolean = false>(parameters: {
         chatId: string;
@@ -1697,6 +1832,20 @@ export class Messages extends HeyApiClient {
              */
             skillName: string;
         }>;
+        interaction?: {
+            /**
+             * Let the agent enter plan mode and wait for you to review its plan. Defaults to `true`.
+             */
+            planMode?: boolean;
+            /**
+             * Let the agent pause to ask you clarifying questions. Defaults to `true`.
+             */
+            questions?: boolean;
+            /**
+             * Let the agent request integrations, which can pause the turn, and look up connected integrations and environment variable names. Defaults to `true`.
+             */
+            integrations?: boolean;
+        };
     }, options?: Options<never, ThrowOnError>) {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'path', key: 'chatId' },
@@ -1706,7 +1855,8 @@ export class Messages extends HeyApiClient {
                     { in: 'body', key: 'modelConfiguration' },
                     { in: 'body', key: 'mcpServerIds' },
                     { in: 'body', key: 'attachments' },
-                    { in: 'body', key: 'skills' }
+                    { in: 'body', key: 'skills' },
+                    { in: 'body', key: 'interaction' }
                 ] }]);
         return (options?.client ?? this.client).post<MessagesSendAsyncResponses, MessagesSendAsyncErrors, ThrowOnError>({
             security: [{ scheme: 'bearer', type: 'http' }],
@@ -1743,7 +1893,7 @@ export class Messages extends HeyApiClient {
             /**
              * Names of MCP presets that were connected (e.g. "Linear", "Sentry"). Pass an empty array to skip.
              */
-            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog'>;
+            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog' | 'Amplitude' | 'Auth0'>;
             /**
              * Names of scripts that were applied.
              */
@@ -1792,6 +1942,10 @@ export class Messages extends HeyApiClient {
              */
             permissions: Array<{
                 type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+                /**
+                 * The pending tool call ID. Pass it back unchanged when provided.
+                 */
+                toolCallId?: string;
                 /**
                  * The name of the tool being permitted.
                  */
@@ -1878,7 +2032,7 @@ export class Messages extends HeyApiClient {
             /**
              * Names of MCP presets that were connected (e.g. "Linear", "Sentry"). Pass an empty array to skip.
              */
-            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog'>;
+            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog' | 'Amplitude' | 'Auth0'>;
             /**
              * Names of scripts that were applied.
              */
@@ -1927,6 +2081,10 @@ export class Messages extends HeyApiClient {
              */
             permissions: Array<{
                 type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+                /**
+                 * The pending tool call ID. Pass it back unchanged when provided.
+                 */
+                toolCallId?: string;
                 /**
                  * The name of the tool being permitted.
                  */
@@ -1993,7 +2151,7 @@ export class Messages extends HeyApiClient {
     /**
      * Resolve Task (Async)
      *
-     * Resolves a pending task and processes it in the background. Returns immediately with the assistant message ID. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.
+     * Resolves a pending task and processes it in the background. Returns the assistant message ID once the request is accepted, after validation and any required MCP approval checks. Poll GET /chats/:chatId/messages/:messageId and check `finishReason` to detect completion.
      */
     public resolveAsync<ThrowOnError extends boolean = false>(parameters: {
         chatId: string;
@@ -2012,7 +2170,7 @@ export class Messages extends HeyApiClient {
             /**
              * Names of MCP presets that were connected (e.g. "Linear", "Sentry"). Pass an empty array to skip.
              */
-            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog'>;
+            connectedMcpPresetNames?: Array<'Linear' | 'Notion' | 'Context7' | 'Sentry' | 'Zapier' | 'Glean' | 'Hex' | 'Sanity' | 'Granola' | 'PostHog' | 'Contentful' | 'Mobbin' | 'Slack' | 'Nitrosend' | 'Datadog' | 'Amplitude' | 'Auth0'>;
             /**
              * Names of scripts that were applied.
              */
@@ -2061,6 +2219,10 @@ export class Messages extends HeyApiClient {
              */
             permissions: Array<{
                 type: 'ALLOW_DYNAMIC_TOOL_STRICT';
+                /**
+                 * The pending tool call ID. Pass it back unchanged when provided.
+                 */
+                toolCallId?: string;
                 /**
                  * The name of the tool being permitted.
                  */
@@ -2259,7 +2421,7 @@ export class DesignSystems extends HeyApiClient {
         };
         credentialAccess?: {
             /**
-             * Let the chat's sandbox install private packages with the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`). Defaults to `false`.
+             * Allow v0 to broker the team's shared npm credentials (`NPM_RC` / `NPM_TOKEN`) for private package installs. Defaults to `false`. Does not affect environment variables already configured on the project.
              */
             sharedNpm?: boolean;
             /**
@@ -2267,7 +2429,7 @@ export class DesignSystems extends HeyApiClient {
              */
             vercel?: boolean;
             /**
-             * Let the chat's sandbox use the requesting user's GitHub credentials. Defaults to `false`.
+             * Allow brokered GitHub access. GitHub-backed chats use a repository-scoped GitHub App installation token when available. Defaults to `false`.
              */
             github?: boolean;
         };
